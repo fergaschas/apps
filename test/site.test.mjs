@@ -61,6 +61,22 @@ test("las notas convierten listas y párrafos", () => {
   assert.equal(renderNotes("Uno:\n\n- a\n- **b**"), "<p>Uno:</p>\n<ul><li>a</li><li><strong>b</strong></li></ul>");
 });
 
+test("las notas convierten en lista los puntos que siguen a un título sin línea en blanco", () => {
+  assert.equal(renderNotes("Novedades:\n- a\n- b"), "<p>Novedades:</p>\n<ul><li>a</li><li>b</li></ul>");
+});
+
+test("las notas anidan los puntos con sangría dentro del punto anterior", () => {
+  assert.equal(
+    renderNotes("- Inicio:\n  - a\n  - b\n- c"),
+    "<ul><li>Inicio:<ul><li>a</li><li>b</li></ul></li><li>c</li></ul>",
+  );
+  assert.equal(renderNotes("- a\n\t- b\n\t\t- c"), "<ul><li>a<ul><li>b<ul><li>c</li></ul></li></ul></li></ul>");
+});
+
+test("las notas vuelven a párrafo con el texto que sigue a una lista", () => {
+  assert.equal(renderNotes("- a\nY nada más."), "<ul><li>a</li></ul>\n<p>Y nada más.</p>");
+});
+
 test("esc escapa comillas para los atributos", () => {
   assert.equal(esc(`"'<>&`), "&quot;&#39;&lt;&gt;&amp;");
 });

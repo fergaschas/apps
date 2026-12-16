@@ -23,24 +23,46 @@ export function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
-/** Markdown mínimo y seguro para las notas: párrafos, listas, **negrita**, `código` y enlaces https. */
+const inlineMarkdown = (s) =>
+  esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+
+const LIST_ITEM = /^(\s*)[-*] (.*)$/;
+
+/** Lista con sus sublistas: cada punto con más sangría que el primero cuelga del anterior. */
+function renderList(items) {
+  const base = items[0].indent;
+  let html = "<ul>";
+  for (let i = 0; i < items.length; ) {
+    const { text } = items[i++];
+    const children = [];
+    while (i < items.length && items[i].indent > base) children.push(items[i++]);
+    html += `<li>${inlineMarkdown(text)}${children.length ? renderList(children) : ""}</li>`;
+  }
+  return `${html}</ul>`;
+}
+
+/** Un bloque (sin líneas en blanco) en tramos de párrafo y de lista. */
+function renderBlock(block) {
+  const runs = [];
+  for (const line of block.split("\n")) {
+    const match = LIST_ITEM.exec(line);
+    const kind = match ? "list" : "text";
+    if (runs.at(-1)?.kind !== kind) runs.push({ kind, lines: [] });
+    runs.at(-1).lines.push(match ? { indent: match[1].replace(/\t/g, "    ").length, text: match[2] } : line);
+  }
+  return runs.map((run) => (run.kind === "list" ? renderList(run.lines) : `<p>${run.lines.map(inlineMarkdown).join("<br>")}</p>`));
+}
+
+/** Markdown mínimo y seguro para las notas: párrafos, listas con sublistas, **negrita**, `código` y enlaces https. */
 export function renderNotes(markdown) {
-  const inline = (s) =>
-    esc(s)
-      .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
   return markdown
     .replace(/\r\n/g, "\n")
     .trim()
     .split(/\n{2,}/)
-    .map((block) => {
-      const lines = block.split("\n");
-      if (lines.every((l) => /^\s*[-*] /.test(l))) {
-        return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`;
-      }
-      return `<p>${lines.map(inline).join("<br>")}</p>`;
-    })
+    .flatMap(renderBlock)
     .join("\n");
 }
 
