@@ -40,6 +40,35 @@ const withGame = {
   apps: [...config.apps, { id: "castillito", name: "Castillito", description: "Un juego de cartas.", icon: "icons/castillito.svg", platforms: ["android"], kind: "game" }],
 };
 
+const meta = (html, attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)">`))?.[1];
+
+test("la página principal lleva Open Graph con URLs absolutas", () => {
+  const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
+  const html = renderPage(apps, config);
+  assert.equal(meta(html, "property", "og:type"), "website");
+  assert.equal(meta(html, "property", "og:title"), "Mis apps");
+  assert.equal(meta(html, "property", "og:description"), meta(html, "name", "description"));
+  assert.equal(meta(html, "property", "og:url"), `${config.siteUrl}/`);
+  assert.equal(meta(html, "property", "og:image"), `${config.siteUrl}/og.png`);
+  assert.equal(meta(html, "property", "og:locale"), "es_ES");
+  assert.equal(meta(html, "name", "twitter:card"), "summary");
+});
+
+test("la ayuda lleva Open Graph con su URL", () => {
+  const help = fs.readFileSync(new URL("../site/ayuda.html", import.meta.url), "utf8");
+  assert.equal(meta(help, "property", "og:url"), `${config.siteUrl}/ayuda.html`);
+  assert.equal(meta(help, "property", "og:image"), `${config.siteUrl}/og.png`);
+  assert.equal(meta(help, "property", "og:title"), "Cómo instalar");
+});
+
+test("la imagen de Open Graph es un PNG cuadrado de al menos 200 px", () => {
+  const png = fs.readFileSync(new URL("../site/og.png", import.meta.url));
+  assert.equal(png.subarray(1, 4).toString(), "PNG");
+  const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+  assert.equal(width, height);
+  assert.ok(width >= 200, `mide ${width} px`);
+});
+
 test("con una sola app no hay índice", () => {
   const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
   assert.doesNotMatch(renderPage(apps, config), /class="app-index"/);

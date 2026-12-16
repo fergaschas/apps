@@ -228,6 +228,15 @@ export function renderPage(apps, config) {
   <meta name="color-scheme" content="light dark">
   <title>Mis apps</title>
   <meta name="description" content="Descargas de mis apps para Android y escritorio.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mis apps">
+  <meta property="og:title" content="Mis apps">
+  <meta property="og:description" content="Descargas de mis apps para Android y escritorio.">
+  <meta property="og:url" content="${esc(config.siteUrl)}/">
+  <meta property="og:image" content="${esc(config.siteUrl)}/og.png">
+  <meta property="og:image:alt" content="Flecha de descarga">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
