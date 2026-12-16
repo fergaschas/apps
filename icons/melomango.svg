@@ -1,49 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Melomango app icon: a ripe mango with a music note. Source for `npx tauri icon app-icon.svg`. -->
+  <!-- Melomango app icon (KAN-278, leafless since MEL-1): a ripe mango wearing headphones, on
+       roasted bone. Source for `npx tauri icon app-icon.svg`. Drawn on the 108 × 108 grid of
+       Android's adaptive icon: melomango-mobile has the same drawing in res/drawable/ic_launcher_*.xml. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff6e6"/>
-      <stop offset="1" stop-color="#ffd596"/>
-    </linearGradient>
-    <radialGradient id="mango" cx="0.32" cy="0.28" r="0.9">
-      <stop offset="0" stop-color="#ffe36b"/>
-      <stop offset="0.45" stop-color="#ffaa22"/>
-      <stop offset="1" stop-color="#ec5f00"/>
-    </radialGradient>
-    <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#2f8f3a"/>
-      <stop offset="1" stop-color="#7fd36b"/>
+    <!-- userSpaceOnUse: in the coordinates of the path that uses them, as in Android's vectors -->
+    <linearGradient id="mango" gradientUnits="userSpaceOnUse" x1="-24" y1="-28" x2="23.5" y2="28">
+      <stop offset="0" stop-color="#ffd25e"/>
+      <stop offset="0.5" stop-color="#ffa21f"/>
+      <stop offset="1" stop-color="#ff7a1a"/>
     </linearGradient>
   </defs>
 
-  <rect x="40" y="40" width="944" height="944" rx="216" fill="url(#bg)"/>
+  <rect x="40" y="40" width="944" height="944" rx="216" fill="#17110b"/>
 
-  <!-- soft shadow -->
-  <ellipse cx="520" cy="872" rx="250" ry="34" fill="#b85600" opacity="0.16"/>
-
-  <g transform="rotate(-18 512 580)">
-    <!-- mango -->
-    <path d="M512 262
-             C 712 262 806 438 796 616
-             C 786 800 650 878 506 878
-             C 344 878 236 770 246 606
-             C 254 480 330 440 362 372
-             C 394 300 442 262 512 262 Z"
-          fill="url(#mango)"/>
-    <!-- highlight -->
-    <ellipse cx="412" cy="440" rx="74" ry="38" fill="#fff" opacity="0.35" transform="rotate(-40 412 440)"/>
-  </g>
-
-  <!-- stem -->
-  <path d="M470 286 C 466 246 476 214 498 190" fill="none" stroke="#7a4a24" stroke-width="24" stroke-linecap="round"/>
-  <!-- leaf -->
-  <path d="M492 214 C 548 112 676 82 780 122 C 732 222 626 268 492 214 Z" fill="url(#leaf)"/>
-  <path d="M520 206 C 600 176 668 152 736 134" fill="none" stroke="#256f2e" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
-
-  <!-- music note -->
-  <g fill="#fff">
-    <rect x="534" y="430" width="34" height="270" rx="17"/>
-    <path d="M552 432 C 640 452 690 512 664 594 C 650 548 612 520 560 514 Z"/>
-    <ellipse cx="496" cy="700" rx="78" ry="58" transform="rotate(-22 496 700)"/>
+  <!-- the 108 grid, scaled 1.3× so the drawing fills the desktop icon, and centred on the drawing's
+       box (24.1–85 × 22.9–73.6) rather than on the grid: Android centres it for a round mask, but
+       in this rounded square that would leave it high -->
+  <g transform="translate(512 512) scale(12.3259) translate(-54.55 -48.25)">
+    <!-- centred and scaled so the drawing reaches radius 31.2: inside Android's 66 safe circle -->
+    <g transform="translate(54 54) scale(0.996) translate(-1.1 -5.2) rotate(-12)">
+      <!-- mango -->
+      <g transform="translate(-0.4 4) scale(0.74)">
+        <path fill="url(#mango)" d="M0 -28C16 -28 24 -12 23 4C22 20 11 28 -1 28C-15 28 -24 18 -23 4C-22 -7 -16 -11 -13 -17C-10 -24 -6 -28 0 -28Z"/>
+      </g>
+      <!-- headphones -->
+      <path fill="none" stroke="#ffe6b3" stroke-width="6" stroke-linecap="round" d="M-24 4V1A24 24 0 0 1 24 1V4"/>
+      <path fill="#ffe6b3" d="M-24.5 -3a5.5 5.5 0 0 1 5.5 5.5v11a5.5 5.5 0 0 1 -11 0v-11a5.5 5.5 0 0 1 5.5 -5.5Z"/>
+      <path fill="#ffe6b3" d="M24.5 -3a5.5 5.5 0 0 1 5.5 5.5v11a5.5 5.5 0 0 1 -11 0v-11a5.5 5.5 0 0 1 5.5 -5.5Z"/>
+    </g>
   </g>
 </svg>
