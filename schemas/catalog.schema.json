@@ -41,7 +41,8 @@
         "name": { "description": "Nombre visible.", "type": "string", "minLength": 1 },
         "description": { "description": "Una o dos frases para la tarjeta de la web.", "type": "string", "minLength": 1, "maxLength": 300 },
         "icon": { "description": "Ruta del icono dentro de la web (relativa a siteUrl).", "type": "string", "pattern": "^[a-z0-9/._-]+\\.(svg|png|webp)$" },
-        "homepage": { "description": "Página del proyecto, si es pública.", "type": "string", "format": "uri" }
+        "homepage": { "description": "Página del proyecto, si es pública.", "type": "string", "format": "uri" },
+        "kind": { "description": "Qué es: una app (por defecto) o un juego. Los juegos llevan la etiqueta «Juego» en la web.", "enum": ["app", "game"] }
       }
     }
   }

@@ -157,15 +157,50 @@ function renderPlatform(platform, data) {
         </section>`;
 }
 
+/** Plataformas en el orden de catalog.json, y después las que tengan versión sin estar en él. */
+const platformOrder = (app, wanted) => [...wanted, ...Object.keys(app.platforms).filter((p) => !wanted.includes(p))];
+
+const badge = (app) => (app.kind === "game" ? ` <span class="badge">Juego</span>` : "");
+
+/** Índice de la parte de arriba, cuando hay más de una app: enlace a la ficha y descarga de cada sistema. */
+function renderIndex(apps, wanted) {
+  if (apps.length < 2) return "";
+  const cards = apps.map((app) => {
+    const downloads = platformOrder(app, wanted[app.id] ?? [])
+      .filter((p) => app.platforms[p])
+      .map((p) => {
+        const asset = mainAsset(p, app.platforms[p]);
+        return asset
+          ? `
+            <a class="index-download" data-os="${p}" href="${esc(asset.url)}" hidden>Descargar para ${PLATFORM_LABEL[p]} · ${formatSize(asset.size)}</a>`
+          : "";
+      })
+      .join("");
+    return `
+        <li class="index-card">
+          <img class="icon" src="${esc(app.icon)}" width="48" height="48" alt="">
+          <div>
+            <a class="index-name" href="#${esc(app.id)}">${esc(app.name)}</a>${badge(app)}
+            <p>${esc(app.description)}</p>${downloads}
+          </div>
+        </li>`;
+  });
+  return `
+    <nav class="app-index" aria-label="Apps">
+      <ul>${cards.join("")}
+      </ul>
+    </nav>`;
+}
+
 function renderApp(app, wanted) {
-  const order = [...wanted, ...Object.keys(app.platforms).filter((p) => !wanted.includes(p))];
+  const order = platformOrder(app, wanted);
   const available = order.filter((p) => app.platforms[p]);
   return `
     <article class="app" id="${esc(app.id)}">
       <header class="app-head">
         <img class="icon" src="${esc(app.icon)}" width="64" height="64" alt="">
         <div>
-          <h2>${esc(app.name)}</h2>
+          <h2>${esc(app.name)}${badge(app)}</h2>
           <p>${esc(app.description)}</p>
           ${app.homepage ? `<a class="homepage" href="${esc(app.homepage)}" rel="noopener">Página del proyecto</a>` : ""}
         </div>
@@ -203,6 +238,7 @@ export function renderPage(apps, config) {
       <h1>Mis apps</h1>
       <p>Descargas para Android y escritorio. Las versiones se publican en <a href="${repoUrl}/releases">GitHub Releases</a> y esta página se actualiza sola.</p>
     </header>
+${renderIndex(apps.apps, wanted)}
 ${apps.apps.map((app) => renderApp(app, wanted[app.id] ?? [])).join("\n")}
   </main>
   <footer>

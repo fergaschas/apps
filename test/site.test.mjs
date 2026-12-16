@@ -34,6 +34,38 @@ test("los enlaces a la ayuda apuntan a secciones que existen", () => {
   for (const os of ["android", "windows", "macos", "linux"]) assert.match(help, new RegExp(`id="${os}" data-os="${os}"`));
 });
 
+/** catalog.json con un segundo elemento: un juego todavía sin versiones. */
+const withGame = {
+  ...config,
+  apps: [...config.apps, { id: "castillito", name: "Castillito", description: "Un juego de cartas.", icon: "icons/castillito.svg", platforms: ["android"], kind: "game" }],
+};
+
+test("con una sola app no hay índice", () => {
+  const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
+  assert.doesNotMatch(renderPage(apps, config), /class="app-index"/);
+});
+
+test("con varias apps, un índice arriba enlaza a cada ficha y ofrece la descarga de cada sistema", () => {
+  const apps = buildCatalog(withGame, [desktop, android], NOW).files["apps.json"];
+  const html = renderPage(apps, withGame);
+  const index = html.match(/<nav class="app-index"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(index, "falta el índice");
+  assert.ok(html.indexOf(index) < html.indexOf('<article class="app"'), "el índice va antes de las fichas");
+  assert.match(index, /href="#melomango"/);
+  assert.match(index, /href="#castillito"/);
+  assert.match(index, /<img class="icon" src="icons\/castillito\.svg"/);
+  assert.match(index, /class="index-download" data-os="windows" href="[^"]+melomango-0\.14\.0-windows-x64\.exe" hidden/);
+  assert.match(index, /class="index-download" data-os="android" href="[^"]+melomango-0\.1\.0-android\.apk" hidden/);
+});
+
+test("los juegos llevan la etiqueta «Juego» en el índice y en su ficha", () => {
+  const apps = buildCatalog(withGame, [desktop, android], NOW).files["apps.json"];
+  const html = renderPage(apps, withGame);
+  assert.equal(html.match(/<span class="badge">Juego<\/span>/g)?.length, 2);
+  const melomango = html.match(/<article class="app" id="melomango">[\s\S]*?<\/article>/)[0];
+  assert.doesNotMatch(melomango, /badge/);
+});
+
 test("una plataforma sin versión sale como Próximamente", () => {
   const apps = buildCatalog(config, [desktop], NOW).files["apps.json"];
   const html = renderPage(apps, config);

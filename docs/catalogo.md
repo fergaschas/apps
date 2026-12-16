@@ -105,6 +105,8 @@ Qué apps salen en la web y sus datos fijos. Las versiones no van aquí: salen d
 }
 ```
 
+`homepage` y `kind` son opcionales. `kind` vale `"app"` (por defecto) o `"game"`: los juegos llevan la etiqueta «Juego» en la web. Con dos o más apps, la web añade arriba un índice con una tarjeta por app.
+
 ## apps.json y &lt;app&gt;/latest.json
 
 `latest.json` tiene, para cada plataforma con una release estable, los campos de esa plataforma en el manifest. Añade `version`, `tag`, `date` y `notes`, y una `url` en cada archivo:

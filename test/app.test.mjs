@@ -54,3 +54,15 @@ test("desde un sistema sin descarga, se ven todas las plataformas sin plegar", (
 test("sin JavaScript no hay desplegable de otras plataformas", () => {
   assert.doesNotMatch(html, /class="others"/);
 });
+
+test("en el índice se muestra la descarga del sistema del visitante", () => {
+  const withGame = {
+    ...config,
+    apps: [...config.apps, { id: "castillito", name: "Castillito", description: "Un juego.", icon: "icons/castillito.svg", platforms: ["android"], kind: "game" }],
+  };
+  const page = renderPage(buildCatalog(withGame, manifests, { now: "2026-11-25T12:00:00Z" }).files["apps.json"], withGame);
+  const dom = new JSDOM(page, { resources: new ResourceLoader({ userAgent: UA.windows }), runScripts: "outside-only" });
+  dom.window.eval(appJs);
+  const links = [...dom.window.document.querySelectorAll(".index-download")];
+  assert.deepEqual(links.filter((a) => !a.hidden).map((a) => a.dataset.os), ["windows"]);
+});

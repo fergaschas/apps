@@ -39,3 +39,7 @@ for (const [name, colors] of [["claro", light], ["oscuro", dark]]) {
     }
   });
 }
+
+test("el atributo hidden oculta aunque una clase cambie el display", () => {
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
+});

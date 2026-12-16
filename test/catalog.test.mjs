@@ -30,6 +30,17 @@ test("catalog.json es válido", () => {
   assert.deepEqual(validateSchema("catalog", config), []);
 });
 
+test("una app puede marcarse como juego y llega así a apps.json", () => {
+  const withGame = clone(config);
+  withGame.apps.push({ id: "castillito", name: "Castillito", description: "Un juego.", icon: "icons/castillito.svg", platforms: ["android"], kind: "game" });
+  assert.deepEqual(validateSchema("catalog", withGame), []);
+  const apps = buildCatalog(withGame, [desktop], { now: "2026-11-25T12:00:00Z" }).files["apps.json"];
+  assert.equal(apps.apps.find((a) => a.id === "castillito").kind, "game");
+  assert.deepEqual(validateSchema("apps", apps), []);
+  withGame.apps.at(-1).kind = "otro";
+  assert.notDeepEqual(validateSchema("catalog", withGame), []);
+});
+
 test("rechaza un manifest con errores de esquema", () => {
   const cases = {
     "sha256 mal": (m) => (m.platforms.windows.assets[0].sha256 = "ABC"),
