@@ -290,3 +290,12 @@ test("la ayuda explica el .zip portable de Windows", () => {
   const windows = help.match(/<section class="help-section" id="windows"[\s\S]*?<\/section>/)[0];
   assert.match(windows, /<h3>Si es un \.zip \(portable\)<\/h3>/);
 });
+
+test("un APK solo para arm64 avisa de que hace falta un móvil de 64 bits", () => {
+  const arm = structuredClone(android);
+  arm.platforms.android.assets[0].arch = "arm64";
+  const html = appPage(config, [desktop, arm]);
+  assert.match(html, /Android 8\.0 o posterior, 64 bits/);
+  assert.match(html, />APK · ARM64<\/a>/);
+  assert.doesNotMatch(appPage(config, [desktop, android]), /64 bits/);
+});

@@ -47,7 +47,7 @@ Cada plataforma de una app puede llevar su propia versión. Por ejemplo, Meloman
       "assets": [
         {
           "file": "melomango-0.14.0-windows-x64.exe",
-          "arch": "x64",             // x64 | arm64 | universal (Android: universal)
+          "arch": "x64",             // x64 | arm64 | universal (Android: universal, o arm64 si solo va en móviles de 64 bits)
           "type": "exe",             // ver la tabla de tipos
           "size": 4125492,           // bytes
           "sha256": "d29a12…",

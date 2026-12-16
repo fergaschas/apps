@@ -96,7 +96,7 @@ export function validateManifest(manifest) {
       if (asset.file !== expected) errors.push(`${where}/file debe ser ${expected}`);
       if (seen.has(asset.file)) errors.push(`${where}/file repetido: ${asset.file}`);
       seen.add(asset.file);
-      if (platform === "android" && asset.arch !== "universal") errors.push(`${where}/arch debe ser universal en Android`);
+      if (platform === "android" && !["universal", "arm64"].includes(asset.arch)) errors.push(`${where}/arch debe ser universal o arm64 en Android`);
       if (asset.updater && (asset.type === "apk" || asset.type === "dmg")) {
         errors.push(`${where}/updater: el actualizador de Tauri no instala archivos .${asset.type}`);
       }

@@ -86,6 +86,14 @@ test("Windows admite un .zip portable; las demás plataformas no", () => {
   assert.notDeepEqual(validateManifest(apkZip), []);
 });
 
+test("un APK puede ser universal o solo para móviles de 64 bits (arm64)", () => {
+  const arm = clone(android);
+  arm.platforms.android.assets[0].arch = "arm64";
+  assert.deepEqual(validateManifest(arm), []);
+  arm.platforms.android.assets[0].arch = "x64";
+  assert.notDeepEqual(validateManifest(arm), []);
+});
+
 test("rechaza un manifest con errores de esquema", () => {
   const cases = {
     "sha256 mal": (m) => (m.platforms.windows.assets[0].sha256 = "ABC"),

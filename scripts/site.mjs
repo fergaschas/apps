@@ -125,7 +125,9 @@ export const qrPath = (asset) => `qr/${asset.file}.svg`;
 function requirement(platform, data) {
   if (platform === "android") {
     const version = ANDROID_API[data.minSdk];
-    return version ? `Android ${version} o posterior` : `Android con API ${data.minSdk} o posterior`;
+    const base = version ? `Android ${version} o posterior` : `Android con API ${data.minSdk} o posterior`;
+    // Un APK solo para arm64 no se instala en móviles de 32 bits.
+    return data.assets.every((a) => a.arch === "arm64") ? `${base}, 64 bits` : base;
   }
   return data.minOsVersion ? `${PLATFORM_LABEL[platform]} ${data.minOsVersion} o posterior` : "";
 }
