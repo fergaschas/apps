@@ -29,7 +29,8 @@ test("assetType sale de la extensión", () => {
   assert.equal(assetType("x.AppImage"), "AppImage");
   assert.equal(assetType("x.appimage"), "AppImage");
   assert.equal(assetType("app-release.apk"), "apk");
-  assert.throws(() => assetType("x.zip"));
+  assert.equal(assetType("Castillito-0.1.0-windows.zip"), "zip");
+  assert.throws(() => assetType("x.rar"));
 });
 
 test("escritorio: renombra, calcula SHA-256 y recoge las firmas de Tauri", () => {

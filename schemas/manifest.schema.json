@@ -28,7 +28,7 @@
         },
         "windows": {
           "$ref": "#/$defs/desktop",
-          "properties": { "assets": { "items": { "$ref": "#/$defs/asset", "properties": { "type": { "enum": ["exe", "msi"] } } } } },
+          "properties": { "assets": { "items": { "$ref": "#/$defs/asset", "properties": { "type": { "enum": ["exe", "msi", "zip"] } } } } },
           "unevaluatedProperties": false
         },
         "macos": {
@@ -86,10 +86,10 @@
         "file": {
           "description": "Nombre del archivo en la release: <app>-<versión>-<plataforma>[-<arch>].<ext> (en Android, sin arch).",
           "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9.-]*\\.(apk|exe|msi|dmg|app\\.tar\\.gz|AppImage|deb)$"
+          "pattern": "^[a-z0-9][a-z0-9.-]*\\.(apk|exe|msi|zip|dmg|app\\.tar\\.gz|AppImage|deb)$"
         },
         "arch": { "type": "string", "enum": ["x64", "arm64", "universal"] },
-        "type": { "type": "string", "enum": ["apk", "exe", "msi", "dmg", "app.tar.gz", "AppImage", "deb"] },
+        "type": { "type": "string", "enum": ["apk", "exe", "msi", "zip", "dmg", "app.tar.gz", "AppImage", "deb"] },
         "size": { "description": "Tamaño en bytes.", "type": "integer", "minimum": 1 },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "download": {

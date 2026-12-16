@@ -7,6 +7,7 @@ const TYPE_LABEL = {
   apk: "APK",
   exe: "Instalador (.exe)",
   msi: "Instalador MSI (.msi)",
+  zip: "Portable (.zip)",
   dmg: "Imagen de disco (.dmg)",
   AppImage: "AppImage",
   deb: "Paquete .deb",
@@ -14,7 +15,7 @@ const TYPE_LABEL = {
 };
 const ARCH_LABEL = { x64: "x64", arm64: "ARM64", universal: "" };
 // Qué archivo se ofrece como descarga principal en cada plataforma.
-const PREFERRED = { android: ["apk"], windows: ["exe", "msi"], macos: ["dmg"], linux: ["AppImage", "deb"] };
+const PREFERRED = { android: ["apk"], windows: ["exe", "msi", "zip"], macos: ["dmg"], linux: ["AppImage", "deb"] };
 
 /** Líneas de las notas que se ven antes de «Ver todas las novedades». */
 const NOTES_LIMIT = 8;

@@ -274,3 +274,19 @@ test("una app sin ninguna versión no lleva mensajes de sistema", () => {
   const html = appPage(config, []);
   assert.doesNotMatch(html, /class="primary-none"/);
 });
+
+test("un .zip de Windows se ofrece como portable cuando no hay instalador", () => {
+  const zip = structuredClone(desktop);
+  zip.platforms.windows.assets = [{ ...zip.platforms.windows.assets[0], type: "zip", file: `melomango-${zip.version}-windows-x64.zip` }];
+  delete zip.platforms.windows.assets[0].updater;
+  const html = appPage(config, [zip, android]);
+  assert.match(html, /<a href="[^"]+windows-x64\.zip">Portable \(\.zip\) · x64<\/a>/);
+  const primary = html.match(/<div class="primary" data-os="windows"[\s\S]*?<\/div>/)[0];
+  assert.match(primary, /windows-x64\.zip"/);
+});
+
+test("la ayuda explica el .zip portable de Windows", () => {
+  const help = fs.readFileSync(new URL("../site/ayuda.html", import.meta.url), "utf8");
+  const windows = help.match(/<section class="help-section" id="windows"[\s\S]*?<\/section>/)[0];
+  assert.match(windows, /<h3>Si es un \.zip \(portable\)<\/h3>/);
+});

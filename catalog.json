@@ -20,7 +20,7 @@
       "description": "Juego de cartas por turnos: defiende tu castillo de cartas boca abajo y derriba los de tus rivales; gana el último que quede en pie. De 2 a 4 jugadores, contra la máquina o con amigos en la misma wifi.",
       "icon": "icons/castillito.svg",
       "image": "icons/castillito.png",
-      "platforms": ["android"]
+      "platforms": ["android", "windows"]
     }
   ]
 }

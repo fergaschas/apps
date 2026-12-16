@@ -74,6 +74,18 @@ test("Castillito sale en el catálogo como juego, con su subtítulo", () => {
   assert.ok(castillito.platforms.includes("android"));
 });
 
+test("Windows admite un .zip portable; las demás plataformas no", () => {
+  const zip = clone(desktop);
+  const asset = zip.platforms.windows.assets[0];
+  Object.assign(asset, { type: "zip", file: `melomango-${zip.version}-windows-x64.zip` });
+  delete asset.updater;
+  zip.platforms.windows.assets = [asset];
+  assert.deepEqual(validateManifest(zip), []);
+  const apkZip = clone(android);
+  Object.assign(apkZip.platforms.android.assets[0], { type: "zip", file: `melomango-${apkZip.version}-android.zip` });
+  assert.notDeepEqual(validateManifest(apkZip), []);
+});
+
 test("rechaza un manifest con errores de esquema", () => {
   const cases = {
     "sha256 mal": (m) => (m.platforms.windows.assets[0].sha256 = "ABC"),

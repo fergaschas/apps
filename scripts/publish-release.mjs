@@ -31,7 +31,7 @@ import { expectedFileName, validateManifest } from "./catalog.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const TYPES = ["app.tar.gz", "AppImage", "apk", "exe", "msi", "dmg", "deb"];
+const TYPES = ["app.tar.gz", "AppImage", "apk", "exe", "msi", "zip", "dmg", "deb"];
 
 /** Tipo de archivo según su extensión (app.tar.gz antes que las demás). */
 export function assetType(file) {
