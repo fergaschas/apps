@@ -67,3 +67,13 @@ test("en el móvil la descripción de la ficha ocupa todo el ancho, bajo el icon
   assert.match(block(".app-head p"), /grid-column:\s*1\s*\/\s*-1/);
   assert.match(block(".app-head .icon"), /width:\s*48px/);
 });
+
+test("el párrafo de la cabecera no parte sus enlaces ni deja una palabra sola", () => {
+  assert.match(rule(".site-head p"), /text-wrap:\s*pretty/);
+  assert.match(rule(".site-head p a"), /white-space:\s*nowrap/);
+});
+
+test("el favicon usa el acento de la paleta clara", () => {
+  const favicon = fs.readFileSync(new URL("../site/favicon.svg", import.meta.url), "utf8");
+  assert.ok(favicon.includes(`fill="${light.accent}"`), `el favicon no usa ${light.accent}`);
+});

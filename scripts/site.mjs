@@ -323,7 +323,7 @@ export function renderPage(apps, config) {
   <meta property="og:description" content="Descargas de mis apps para Android y escritorio.">
   <meta property="og:url" content="${esc(config.siteUrl)}/">
   <meta property="og:image" content="${esc(config.siteUrl)}/og.png">
-  <meta property="og:image:alt" content="Flecha de descarga">
+  <meta property="og:image:alt" content="Icono de Mis apps: cuatro apps en cuadrícula">
   <meta property="og:locale" content="es_ES">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
