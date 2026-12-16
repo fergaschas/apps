@@ -40,7 +40,12 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* Un resplandor cálido arriba. */
+  background:
+    radial-gradient(1000px 380px at 15% -120px, rgb(245 154 74 / 0.22), transparent 70%),
+    radial-gradient(700px 300px at 95% -80px, rgb(170 76 13 / 0.12), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
   color: var(--text);
   font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -104,15 +109,6 @@ h3 {
   box-shadow: 0 6px 16px -6px rgb(170 76 13 / 0.6);
 }
 
-/* Un resplandor cálido arriba en las páginas con cabecera grande (portada y ayuda). */
-body:has(.site-head) {
-  background:
-    radial-gradient(1000px 380px at 15% -120px, rgb(245 154 74 / 0.22), transparent 70%),
-    radial-gradient(700px 300px at 95% -80px, rgb(170 76 13 / 0.12), transparent 70%),
-    var(--bg);
-  background-repeat: no-repeat;
-}
-
 .site-head p {
   margin: 8px 0 0;
   color: var(--muted);
@@ -127,17 +123,42 @@ body:has(.site-head) {
 /* --- App ------------------------------------------------------------------ */
 
 .app {
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 24px;
   padding: 24px;
   margin-bottom: 24px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+/* Franja del color de la app (como en las tarjetas de la portada) y el icono montado encima. */
+.app-cover {
+  height: 168px;
+  margin: -24px -24px 0;
 }
 
 .app-head {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 20px;
+}
+
+.app-head .icon {
+  position: relative;
+  margin-top: -56px;
+  border-radius: 24px;
+  box-shadow: 0 0 0 5px var(--surface), 0 14px 28px -10px rgb(0 0 0 / 0.5);
+}
+
+.app-head > div {
+  align-self: end;
+  padding-bottom: 4px;
+}
+
+.app-head > .description,
+.app-head > .homepage {
+  grid-column: 1 / -1;
 }
 
 .icon {
@@ -146,7 +167,8 @@ body:has(.site-head) {
 }
 
 .app-head h1 {
-  font-size: 1.5rem;
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  letter-spacing: -0.02em;
 }
 
 .badge {
@@ -162,9 +184,12 @@ body:has(.site-head) {
   vertical-align: middle;
 }
 
-.app-head p {
-  margin: 4px 0 0;
+.app-head > .description {
+  margin: 16px 0 0;
   color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 65ch;
+  text-wrap: pretty;
 }
 
 .homepage {
@@ -704,27 +729,19 @@ footer p {
     width: 100%;
   }
 
-  /* Icono y nombre en una fila; la descripción debajo, a todo el ancho. */
-  .app-head {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 12px;
+  .app-cover {
+    height: 128px;
   }
 
-  .app-head > div {
-    display: contents;
+  .app-head {
+    column-gap: 14px;
   }
 
   .app-head .icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 11px;
-  }
-
-  .app-head p,
-  .app-head .homepage {
-    grid-column: 1 / -1;
-    margin: 0;
+    width: 80px;
+    height: 80px;
+    margin-top: -44px;
+    border-radius: 19px;
+    box-shadow: 0 0 0 4px var(--surface), 0 10px 22px -8px rgb(0 0 0 / 0.5);
   }
 }

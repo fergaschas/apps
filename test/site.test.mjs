@@ -311,3 +311,8 @@ test("la cabecera de la portada lleva la marca de Mis apps junto al título", ()
   const html = renderPage(buildCatalog(withGame, [desktop, android], NOW).files["apps.json"], withGame);
   assert.match(html, /<header class="site-head">\s*<h1><img class="mark" src="favicon\.svg" width="44" height="44" alt="">Mis apps<\/h1>/);
 });
+
+test("la ficha de la app abre con la franja de su color y el icono grande montado encima", () => {
+  const html = appPage(config, [desktop, android]);
+  assert.match(html, /<article class="app" id="melomango">\s*<div class="cover app-cover">\s*<img class="glow" src="icons\/melomango\.svg" alt="" aria-hidden="true">\s*<\/div>\s*<header class="app-head">\s*<img class="icon" src="icons\/melomango\.svg" width="104" height="104" alt="">\s*<div>\s*<h1>Melomango<\/h1>\s*<\/div>\s*<p class="description">/);
+});

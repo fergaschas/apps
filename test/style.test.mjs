@@ -58,14 +58,14 @@ test("el QR mide lo mismo en el HTML y en el CSS", () => {
   assert.match(rule(".qr img"), /width:\s*132px;[\s\S]*height:\s*132px/);
 });
 
-test("en el móvil la descripción de la ficha ocupa todo el ancho, bajo el icono y el nombre", () => {
+test("la ficha monta el icono sobre la franja, con el nombre al lado y la descripción a todo el ancho", () => {
+  assert.match(rule(".app-head"), /display:\s*grid/);
+  assert.match(rule(".app-head"), /grid-template-columns:\s*auto 1fr/);
+  assert.match(rule(".app-head .icon"), /margin-top:\s*-\d+px/);
+  assert.match(rule(".app-head > .description,\n.app-head > .homepage"), /grid-column:\s*1\s*\/\s*-1/);
+  assert.match(rule(".app-cover"), /margin:\s*-24px -24px 0/);
   const mobile = css.slice(css.lastIndexOf("@media (max-width: 520px)"));
-  // Primera regla cuya lista de selectores empieza por `selector`.
-  const block = (selector) => mobile.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^{]*\\{([^}]*)\\}`))?.[1] ?? "";
-  assert.match(block(".app-head"), /display:\s*grid/);
-  assert.match(block(".app-head > div"), /display:\s*contents/);
-  assert.match(block(".app-head p"), /grid-column:\s*1\s*\/\s*-1/);
-  assert.match(block(".app-head .icon"), /width:\s*48px/);
+  assert.match(mobile, /\.app-head \.icon\s*\{[^}]*width:\s*80px/);
 });
 
 test("el párrafo de la cabecera no parte sus enlaces ni deja una palabra sola", () => {
@@ -79,7 +79,7 @@ test("el favicon usa el acento de la paleta clara", () => {
 });
 
 test("la descripción de la ficha va en gris y pegada al nombre", () => {
-  assert.match(rule(".app-head p"), /margin:\s*4px 0 0;[\s\S]*color:\s*var\(--muted\)/);
+  assert.match(rule(".app-head > .description"), /color:\s*var\(--muted\)/);
   assert.match(rule(".homepage"), /display:\s*inline-block/);
 });
 

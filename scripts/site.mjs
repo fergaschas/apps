@@ -265,13 +265,16 @@ function renderApp(app, wanted) {
   const available = order.filter((p) => app.platforms[p]);
   return `
     <article class="app" id="${esc(app.id)}">
+      <div class="cover app-cover">
+        <img class="glow" src="${esc(app.icon)}" alt="" aria-hidden="true">
+      </div>
       <header class="app-head">
-        <img class="icon" src="${esc(app.icon)}" width="64" height="64" alt="">
+        <img class="icon" src="${esc(app.icon)}" width="104" height="104" alt="">
         <div>
           ${appTitle(app, "h1")}
-          <p>${esc(app.description)}</p>
-          ${app.homepage ? `<a class="homepage" href="${esc(app.homepage)}" rel="noopener">Página del proyecto</a>` : ""}
         </div>
+        <p class="description">${esc(app.description)}</p>${app.homepage ? `
+        <a class="homepage" href="${esc(app.homepage)}" rel="noopener">Página del proyecto</a>` : ""}
       </header>
       ${available.map((p) => renderPrimary(app, p, app.platforms[p])).join("")}${renderShots(app)}
 ${renderUnavailable(app, wanted, available)}
