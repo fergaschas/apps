@@ -285,10 +285,14 @@ function renderCard(app) {
   return `
       <li>
         <a class="app-card" href="${esc(app.id)}.html">
-          <img class="icon" src="${esc(app.icon)}" width="64" height="64" alt="">
-          <div>
+          <div class="cover">
+            <img class="glow" src="${esc(app.icon)}" alt="" aria-hidden="true">
+            <img class="icon" src="${esc(app.icon)}" width="88" height="88" alt="">
+          </div>
+          <div class="card-body">
             ${appTitle(app, "h2")}
             <p>${esc(app.description)}</p>
+            <span class="go">Ver descargas <span aria-hidden="true">→</span></span>
           </div>
         </a>
       </li>`;
@@ -341,7 +345,7 @@ export function renderPage(apps, config) {
 <body>
   <main>
     <header class="site-head">
-      <h1>Mis apps</h1>
+      <h1><img class="mark" src="favicon.svg" width="44" height="44" alt="">Mis apps</h1>
       <p>Descargas para Android y escritorio. Las versiones se publican en <a href="${repoUrl}/releases">GitHub Releases</a> y esta página se actualiza sola.</p>
     </header>
     <ul class="app-list">${apps.apps.map(renderCard).join("")}

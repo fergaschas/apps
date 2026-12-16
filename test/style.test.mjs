@@ -86,3 +86,14 @@ test("la descripción de la ficha va en gris y pegada al nombre", () => {
 test("el enlace de vuelta de la página de una app deja aire arriba", () => {
   assert.match(rule("main > .back"), /padding-top:\s*\d+px/);
 });
+
+test("la portada de cada tarjeta difumina el icono para teñirse de su color", () => {
+  assert.match(rule(".cover"), /position:\s*relative/);
+  assert.match(rule(".cover"), /overflow:\s*hidden/);
+  assert.match(rule(".cover .glow"), /filter:\s*blur\(\d+px\)/);
+});
+
+test("la tarjeta se eleva al pasar por encima, salvo con movimiento reducido", () => {
+  assert.match(rule(".app-card:hover"), /transform:\s*translateY\(-\d+px\)/);
+  assert.match(css, /prefers-reduced-motion: reduce\)\s*\{[^@]*\.app-card[^{]*\{[^}]*transform:\s*none/);
+});

@@ -106,7 +106,7 @@ test("la portada lista cada app con icono, nombre y descripción, y enlaza a su 
   const html = renderPage(buildCatalog(withGame, [desktop, android], NOW).files["apps.json"], withGame);
   const cards = [...html.matchAll(/<a class="app-card" href="([^"]+)">([\s\S]*?)<\/a>/g)];
   assert.deepEqual(cards.map((m) => m[1]), ["melomango.html", "castillito.html"]);
-  assert.match(cards[0][2], /<img class="icon" src="icons\/melomango\.svg" width="64" height="64" alt="">/);
+  assert.match(cards[0][2], /<img class="icon" src="icons\/melomango\.svg" width="88" height="88" alt="">/);
   assert.match(cards[0][2], /<h2>Melomango<\/h2>/);
   assert.ok(cards[0][2].includes(config.apps[0].description));
   assert.match(cards[1][2], /<h2>Castillito <span class="badge">Juego<\/span><\/h2>/);
@@ -298,4 +298,16 @@ test("un APK solo para arm64 avisa de que hace falta un móvil de 64 bits", () =
   assert.match(html, /Android 8\.0 o posterior, 64 bits/);
   assert.match(html, />APK · ARM64<\/a>/);
   assert.doesNotMatch(appPage(config, [desktop, android]), /64 bits/);
+});
+
+test("cada tarjeta lleva una portada con el color de su icono, difuminado, y una llamada a sus descargas", () => {
+  const html = renderPage(buildCatalog(withGame, [desktop, android], NOW).files["apps.json"], withGame);
+  const card = html.match(/<a class="app-card"[\s\S]*?<\/a>/)[0];
+  assert.match(card, /<div class="cover">\s*<img class="glow" src="icons\/melomango\.svg" alt="" aria-hidden="true">\s*<img class="icon"/);
+  assert.match(card, /<div class="card-body">[\s\S]*<h2>[\s\S]*<span class="go">Ver descargas <span aria-hidden="true">→<\/span><\/span>\s*<\/div>/);
+});
+
+test("la cabecera de la portada lleva la marca de Mis apps junto al título", () => {
+  const html = renderPage(buildCatalog(withGame, [desktop, android], NOW).files["apps.json"], withGame);
+  assert.match(html, /<header class="site-head">\s*<h1><img class="mark" src="favicon\.svg" width="44" height="44" alt="">Mis apps<\/h1>/);
 });

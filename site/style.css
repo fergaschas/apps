@@ -87,12 +87,30 @@ h3 {
 }
 
 .site-head {
-  padding: 48px 0 24px;
+  padding: 56px 0 32px;
 }
 
 .site-head h1 {
-  font-size: clamp(1.9rem, 5vw, 2.5rem);
-  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  letter-spacing: -0.03em;
+}
+
+.mark {
+  flex: none;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px -6px rgb(170 76 13 / 0.6);
+}
+
+/* Un resplandor cálido arriba en las páginas con cabecera grande (portada y ayuda). */
+body:has(.site-head) {
+  background:
+    radial-gradient(1000px 380px at 15% -120px, rgb(245 154 74 / 0.22), transparent 70%),
+    radial-gradient(700px 300px at 95% -80px, rgb(170 76 13 / 0.12), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
 }
 
 .site-head p {
@@ -164,39 +182,83 @@ main > .back {
 
 .app-list {
   list-style: none;
-  margin: 0 0 24px;
+  margin: 0 0 32px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
 }
 
 .app-card {
   display: flex;
-  gap: 16px;
-  align-items: flex-start;
+  flex-direction: column;
   height: 100%;
-  padding: 20px;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 20px;
   color: var(--text);
   text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
 .app-card:hover {
   color: var(--text);
   border-color: var(--accent);
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
+}
+
+/* La portada se tiñe del color de cada app: su propio icono, ampliado y difuminado. */
+.cover {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: 148px;
+  /* Oscuro en los dos temas: lo transparente del icono difuminado se funde con él. */
+  background: #15120e;
+}
+
+/* Estirado a lo ancho (sin recortar) para que cuenten también los bordes del icono, y
+   desbordando la franja para que el difuminado no deje ver sus esquinas transparentes. */
+.cover .glow {
+  position: absolute;
+  inset: -48px;
+  width: calc(100% + 96px);
+  height: calc(100% + 96px);
+  object-fit: fill;
+  filter: blur(28px) saturate(1.5);
+  transform: scale(1.25);
+  opacity: 0.9;
+}
+
+.cover .icon {
+  position: relative;
+  border-radius: 22px;
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.15);
+  transition: transform 0.2s;
+}
+
+.app-card:hover .cover .icon {
+  transform: scale(1.05);
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 18px 22px 20px;
 }
 
 .app-card h2 {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
 }
 
 .app-card p {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   color: var(--muted);
 }
 
@@ -210,9 +272,29 @@ main > .back {
   margin-top: 2px;
 }
 
+.go {
+  margin-top: auto;
+  padding-top: 14px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.go span {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.app-card:hover .go span {
+  transform: translateX(3px);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .app-card {
+  .app-card,
+  .app-card:hover,
+  .app-card:hover .cover .icon,
+  .app-card:hover .go span {
     transition: none;
+    transform: none;
   }
 }
 
