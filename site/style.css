@@ -610,4 +610,28 @@ footer p {
     display: flex;
     width: 100%;
   }
+
+  /* Icono y nombre en una fila; la descripción debajo, a todo el ancho. */
+  .app-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .app-head > div {
+    display: contents;
+  }
+
+  .app-head .icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+  }
+
+  .app-head p,
+  .app-head .homepage {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
 }

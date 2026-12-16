@@ -57,3 +57,13 @@ test("los desplegables y los enlaces sueltos tienen zona de toque de 24 px", () 
 test("el QR mide lo mismo en el HTML y en el CSS", () => {
   assert.match(rule(".qr img"), /width:\s*132px;[\s\S]*height:\s*132px/);
 });
+
+test("en el móvil la descripción de la ficha ocupa todo el ancho, bajo el icono y el nombre", () => {
+  const mobile = css.slice(css.lastIndexOf("@media (max-width: 520px)"));
+  // Primera regla cuya lista de selectores empieza por `selector`.
+  const block = (selector) => mobile.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^{]*\\{([^}]*)\\}`))?.[1] ?? "";
+  assert.match(block(".app-head"), /display:\s*grid/);
+  assert.match(block(".app-head > div"), /display:\s*contents/);
+  assert.match(block(".app-head p"), /grid-column:\s*1\s*\/\s*-1/);
+  assert.match(block(".app-head .icon"), /width:\s*48px/);
+});
