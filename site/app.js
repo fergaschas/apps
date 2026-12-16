@@ -15,11 +15,30 @@ function detectOS() {
 const os = detectOS();
 if (os) document.documentElement.dataset.os = os;
 
+/** Pone primero la plataforma del visitante y pliega las demás en «Otras plataformas». */
+function featurePlatform(current) {
+  current.classList.add("current");
+  const list = current.parentElement;
+  const others = [...list.children].filter((el) => el !== current);
+  list.prepend(current);
+  if (!others.length) return;
+  const details = document.createElement("details");
+  details.className = "others";
+  const summary = document.createElement("summary");
+  summary.textContent = "Otras plataformas";
+  const inner = document.createElement("div");
+  inner.className = "platforms";
+  inner.append(...others);
+  details.append(summary, inner);
+  list.append(details);
+}
+
 for (const app of document.querySelectorAll(".app")) {
   const primary = os && app.querySelector(`.primary[data-os="${os}"]`);
   if (primary) {
     primary.hidden = false;
-    app.querySelector(`.platform[data-os="${os}"]`)?.classList.add("current");
+    const current = app.querySelector(`.platform[data-os="${os}"]`);
+    if (current) featurePlatform(current);
   } else {
     const none = app.querySelector(".primary-none");
     if (none?.textContent.trim()) none.hidden = false;
