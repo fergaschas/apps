@@ -163,6 +163,35 @@ test("las notas vuelven a párrafo con el texto que sigue a una lista", () => {
   assert.equal(renderNotes("- a\nY nada más."), "<ul><li>a</li></ul>\n<p>Y nada más.</p>");
 });
 
+const MORE = (rest) => `<details class="more"><summary>Ver todas las novedades</summary>\n${rest}\n</details>`;
+
+test("las notas largas muestran las primeras líneas y pliegan el resto", () => {
+  assert.equal(renderNotes("- a\n- b\n- c\n- d\n- e", { limit: 3 }), `<ul><li>a</li><li>b</li><li>c</li></ul>\n${MORE("<ul><li>d</li><li>e</li></ul>")}`);
+});
+
+test("el corte no parte un punto con sus subpuntos, y al menos se ve el primero", () => {
+  assert.equal(
+    renderNotes("- a\n  - a1\n  - a2\n- b\n- c", { limit: 2 }),
+    `<ul><li>a<ul><li>a1</li><li>a2</li></ul></li></ul>\n${MORE("<ul><li>b</li><li>c</li></ul>")}`,
+  );
+});
+
+test("los párrafos cuentan como líneas y lo que sigue al corte también se pliega", () => {
+  assert.equal(renderNotes("Hola.\n\n- a\n- b\n\nAdiós.", { limit: 2 }), `<p>Hola.</p>\n<ul><li>a</li></ul>\n${MORE("<ul><li>b</li></ul>\n<p>Adiós.</p>")}`);
+});
+
+test("no se pliega una sola línea", () => {
+  assert.equal(renderNotes("- a\n- b\n- c\n- d", { limit: 3 }), "<ul><li>a</li><li>b</li><li>c</li><li>d</li></ul>");
+});
+
+test("la página resume las notas largas", () => {
+  const long = structuredClone(desktop);
+  long.notes = Array.from({ length: 12 }, (_, i) => `- Punto ${i + 1}`).join("\n");
+  const html = renderPage(buildCatalog(config, [long, android], NOW).files["apps.json"], config);
+  const windows = sections(html).find(([os]) => os === "windows")[1];
+  assert.match(windows, /<li>Punto 8<\/li><\/ul>\n<details class="more">/);
+});
+
 test("esc escapa comillas para los atributos", () => {
   assert.equal(esc(`"'<>&`), "&quot;&#39;&lt;&gt;&amp;");
 });

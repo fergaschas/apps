@@ -16,6 +16,9 @@ const ARCH_LABEL = { x64: "x64", arm64: "ARM64", universal: "" };
 // Qué archivo se ofrece como descarga principal en cada plataforma.
 const PREFERRED = { android: ["apk"], windows: ["exe", "msi"], macos: ["dmg"], linux: ["AppImage", "deb"] };
 
+/** Líneas de las notas que se ven antes de «Ver todas las novedades». */
+const NOTES_LIMIT = 8;
+
 const ANDROID_API = { 21: "5.0", 22: "5.1", 23: "6", 24: "7.0", 25: "7.1", 26: "8.0", 27: "8.1", 28: "9", 29: "10", 30: "11", 31: "12", 32: "12L", 33: "13", 34: "14", 35: "15", 36: "16" };
 
 /** Escapa texto para HTML (contenido y atributos). */
@@ -31,39 +34,81 @@ const inlineMarkdown = (s) =>
 
 const LIST_ITEM = /^(\s*)[-*] (.*)$/;
 
-/** Lista con sus sublistas: cada punto con más sangría que el primero cuelga del anterior. */
-function renderList(items) {
-  const base = items[0].indent;
-  let html = "<ul>";
-  for (let i = 0; i < items.length; ) {
-    const { text } = items[i++];
+/** Árbol de una lista: cada punto con más sangría que el primero cuelga del anterior. */
+function parseList(lines) {
+  const base = lines[0].indent;
+  const items = [];
+  for (let i = 0; i < lines.length; ) {
+    const { text } = lines[i++];
     const children = [];
-    while (i < items.length && items[i].indent > base) children.push(items[i++]);
-    html += `<li>${inlineMarkdown(text)}${children.length ? renderList(children) : ""}</li>`;
+    while (i < lines.length && lines[i].indent > base) children.push(lines[i++]);
+    items.push({ text, children: children.length ? parseList(children) : [] });
   }
-  return `${html}</ul>`;
+  return items;
 }
 
-/** Un bloque (sin líneas en blanco) en tramos de párrafo y de lista. */
-function renderBlock(block) {
-  const runs = [];
-  for (const line of block.split("\n")) {
-    const match = LIST_ITEM.exec(line);
-    const kind = match ? "list" : "text";
-    if (runs.at(-1)?.kind !== kind) runs.push({ kind, lines: [] });
-    runs.at(-1).lines.push(match ? { indent: match[1].replace(/\t/g, "    ").length, text: match[2] } : line);
+/**
+ * Las notas como una secuencia de párrafos y puntos de lista de primer nivel:
+ * { p: [líneas] } o { li: { text, children } }, con `list` para saber qué
+ * puntos seguidos forman la misma lista.
+ */
+function parseNotes(markdown) {
+  const units = [];
+  let list = 0;
+  for (const block of markdown.replace(/\r\n/g, "\n").trim().split(/\n{2,}/)) {
+    const runs = [];
+    for (const line of block.split("\n")) {
+      const match = LIST_ITEM.exec(line);
+      const kind = match ? "list" : "text";
+      if (runs.at(-1)?.kind !== kind) runs.push({ kind, lines: [] });
+      runs.at(-1).lines.push(match ? { indent: match[1].replace(/\t/g, "    ").length, text: match[2] } : line);
+    }
+    for (const run of runs) {
+      if (run.kind === "text") units.push({ p: run.lines });
+      else {
+        list++;
+        for (const li of parseList(run.lines)) units.push({ li, list });
+      }
+    }
   }
-  return runs.map((run) => (run.kind === "list" ? renderList(run.lines) : `<p>${run.lines.map(inlineMarkdown).join("<br>")}</p>`));
+  return units;
 }
 
-/** Markdown mínimo y seguro para las notas: párrafos, listas con sublistas, **negrita**, `código` y enlaces https. */
-export function renderNotes(markdown) {
-  return markdown
-    .replace(/\r\n/g, "\n")
-    .trim()
-    .split(/\n{2,}/)
-    .flatMap(renderBlock)
-    .join("\n");
+/** Líneas que ocupa un párrafo o un punto con todos sus subpuntos. */
+const unitSize = (u) => (u.p ? u.p.length : 1 + u.li.children.reduce((n, li) => n + unitSize({ li }), 0));
+
+const renderItems = (items) => `<ul>${items.map((li) => `<li>${inlineMarkdown(li.text)}${li.children.length ? renderItems(li.children) : ""}</li>`).join("")}</ul>`;
+
+/** Une los puntos seguidos de la misma lista en un solo <ul>. */
+function renderUnits(units) {
+  const html = [];
+  for (let i = 0; i < units.length; ) {
+    if (units[i].p) {
+      html.push(`<p>${units[i++].p.map(inlineMarkdown).join("<br>")}</p>`);
+      continue;
+    }
+    const items = [];
+    const { list } = units[i];
+    while (i < units.length && units[i].list === list) items.push(units[i++].li);
+    html.push(renderItems(items));
+  }
+  return html.join("\n");
+}
+
+/**
+ * Markdown mínimo y seguro para las notas: párrafos, listas con sublistas, **negrita**,
+ * `código` y enlaces https. Con `limit`, muestra unas `limit` líneas (sin partir un
+ * punto, y al menos el primero) y pliega el resto en «Ver todas las novedades».
+ */
+export function renderNotes(markdown, { limit } = {}) {
+  const units = parseNotes(markdown);
+  const total = units.reduce((n, u) => n + unitSize(u), 0);
+  if (!limit || total <= limit + 1) return renderUnits(units);
+  let shown = 0;
+  let used = 0;
+  while (shown < units.length && (shown === 0 || used + unitSize(units[shown]) <= limit)) used += unitSize(units[shown++]);
+  if (shown === units.length) return renderUnits(units);
+  return `${renderUnits(units.slice(0, shown))}\n<details class="more"><summary>Ver todas las novedades</summary>\n${renderUnits(units.slice(shown))}\n</details>`;
 }
 
 const sizeFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
@@ -145,7 +190,7 @@ function renderPlatform(platform, data) {
           </ul>
           <details class="notes">
             <summary>Novedades de la ${esc(data.version)}</summary>
-            ${renderNotes(data.notes)}
+            ${renderNotes(data.notes, { limit: NOTES_LIMIT })}
           </details>${renderTech(data)}
         </section>`;
 }

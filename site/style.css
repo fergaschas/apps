@@ -425,6 +425,18 @@ h3 {
   margin: 8px 0;
 }
 
+.notes .more summary {
+  font-weight: 400;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  width: max-content;
+}
+
+.notes .more[open] summary {
+  display: none;
+}
+
 /* --- Enlaces a la ayuda ------------------------------------------------------ */
 
 .help-link {
