@@ -165,7 +165,7 @@ function renderAsset(asset, platform) {
               ${
                 platform === "android"
                   ? `<figure class="qr">
-                <img src="${esc(qrPath(asset))}" width="148" height="148" alt="Código QR del enlace de descarga del APK">
+                <img src="${esc(qrPath(asset))}" width="132" height="132" alt="Código QR del enlace de descarga del APK">
                 <figcaption>Escanéalo con el móvil para descargarlo allí.</figcaption>
               </figure>`
                   : ""

@@ -43,3 +43,17 @@ for (const [name, colors] of [["claro", light], ["oscuro", dark]]) {
 test("el atributo hidden oculta aunque una clase cambie el display", () => {
   assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
 });
+
+/** Cuerpo de la regla cuyo selector es exactamente `selector`. */
+const rule = (selector) => css.match(new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+
+test("los desplegables y los enlaces sueltos tienen zona de toque de 24 px", () => {
+  assert.match(rule("summary"), /padding-block:\s*3px/);
+  const links = rule(".help-link,\n.index-download,\nfooter a");
+  assert.match(links, /display:\s*inline-block/);
+  assert.match(links, /padding-block:\s*[2-9]px/);
+});
+
+test("el QR mide lo mismo en el HTML y en el CSS", () => {
+  assert.match(rule(".qr img"), /width:\s*132px;[\s\S]*height:\s*132px/);
+});

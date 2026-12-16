@@ -68,6 +68,18 @@ a:hover {
   border-radius: 4px;
 }
 
+/* Zonas de toque de al menos 24 px (WCAG 2.5.8). */
+summary {
+  padding-block: 3px;
+}
+
+.help-link,
+.index-download,
+footer a {
+  display: inline-block;
+  padding-block: 2px;
+}
+
 h1,
 h2,
 h3 {

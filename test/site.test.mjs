@@ -200,3 +200,8 @@ test("formatSize", () => {
   assert.equal(formatSize(4125492), "3,9 MB");
   assert.equal(formatSize(2048), "2 KB");
 });
+
+test("el QR declara el tamaño con que se pinta", () => {
+  const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
+  assert.match(html, /<img src="qr\/[^"]+" width="132" height="132"/);
+});
