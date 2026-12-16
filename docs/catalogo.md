@@ -105,12 +105,15 @@ Qué apps salen en la web y sus datos fijos. Las versiones no van aquí: salen d
 }
 ```
 
-`homepage`, `kind` y `screenshots` son opcionales:
+`subtitle`, `image`, `homepage`, `kind` y `screenshots` son opcionales:
+
+- `subtitle` sale debajo del nombre, en la portada y en la página de la app (p. ej. «La leyenda del Rey Tahúr»).
+- `image` es un PNG cuadrado de 512 px para la vista previa al compartir la página de la app (WhatsApp, Discord…); sin él, se usa la de la web. Los iconos de `icons/` tienen su PNG al lado (`melomango.png` lo usa también la presencia de Discord de Melomango).
 
 - `kind` vale `"app"` (por defecto) o `"game"`: los juegos llevan la etiqueta «Juego» en la web.
 - `screenshots` es una lista de hasta 6 capturas `{ "src": "screenshots/<app>/<nombre>.webp", "alt": "…", "width": 1280, "height": 800 }`. Los archivos van en la carpeta `screenshots/` de este repo (son públicos: sin datos personales ni portadas con derechos), y `width` y `height` son los del archivo, para que la página no salte al cargarlas. Salen en la ficha, debajo del botón de descarga, en una fila que se desliza.
 
-Con dos o más apps, la web añade arriba un índice con una tarjeta por app.
+La portada (`index.html`) tiene una tarjeta por app, con su icono, nombre y descripción, que lleva a la página de la app (`<id>.html`), donde están las descargas.
 
 ## apps.json y &lt;app&gt;/latest.json
 

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { buildCatalog } from "../scripts/catalog.mjs";
-import { esc, formatSize, renderNotes, renderPage } from "../scripts/site.mjs";
+import { esc, formatSize, renderAppPage, renderNotes, renderPage } from "../scripts/site.mjs";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), "utf8"));
 const desktop = readJson("../examples/releases/melomango-v0.14.0/manifest.json");
@@ -10,10 +10,16 @@ const android = readJson("../examples/releases/melomango-android-v0.1.0/manifest
 const config = readJson("../catalog.json");
 const NOW = { now: "2026-11-25T12:00:00Z" };
 
+/** La página de una app (por defecto, Melomango) generada con `cfg` y `manifests`. */
+function appPage(cfg, manifests, id = "melomango") {
+  const apps = buildCatalog(cfg, manifests, NOW).files["apps.json"];
+  return renderAppPage(apps.apps.find((a) => a.id === id), cfg);
+}
+
 test("la página lista la app con sus descargas, el SHA-256 y el QR del APK", () => {
   const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
-  const html = renderPage(apps, config);
-  assert.match(html, /<h2>Melomango<\/h2>/);
+  const html = appPage(config, [desktop, android]);
+  assert.match(html, /<h1>Melomango<\/h1>/);
   assert.match(html, /href="https:\/\/github\.com\/fergaschas\/apps\/releases\/download\/melomango-v0\.14\.0\/melomango-0\.14\.0-windows-x64\.exe"/);
   assert.match(html, /Descargar para Windows/);
   assert.match(html, /Descargar para Android/);
@@ -26,7 +32,7 @@ test("la página lista la app con sus descargas, el SHA-256 y el QR del APK", ()
 
 test("los enlaces a la ayuda apuntan a secciones que existen", () => {
   const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
-  const html = renderPage(apps, config);
+  const html = appPage(config, [desktop, android]);
   const help = fs.readFileSync(new URL("../site/ayuda.html", import.meta.url), "utf8");
   const anchors = [...html.matchAll(/href="ayuda\.html#([a-z0-9-]+)"/g)].map((m) => m[1]);
   assert.ok(anchors.includes("windows") && anchors.includes("android") && anchors.includes("sha256"));
@@ -34,17 +40,19 @@ test("los enlaces a la ayuda apuntan a secciones que existen", () => {
   for (const os of ["android", "windows", "macos", "linux"]) assert.match(help, new RegExp(`id="${os}" data-os="${os}"`));
 });
 
-/** catalog.json con un segundo elemento: un juego todavía sin versiones. */
+/** catalog.json con Castillito reducido a lo mínimo de un juego (sin subtítulo ni imagen) y sin versiones. */
 const withGame = {
   ...config,
-  apps: [...config.apps, { id: "castillito", name: "Castillito", description: "Un juego de cartas.", icon: "icons/castillito.svg", platforms: ["android"], kind: "game" }],
+  apps: [
+    ...config.apps.filter((a) => a.id !== "castillito"),
+    { id: "castillito", name: "Castillito", description: "Un juego de cartas.", icon: "icons/castillito.svg", platforms: ["android"], kind: "game" },
+  ],
 };
 
 const meta = (html, attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)">`))?.[1];
 
 test("la página principal lleva Open Graph con URLs absolutas", () => {
-  const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
-  const html = renderPage(apps, config);
+  const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
   assert.equal(meta(html, "property", "og:type"), "website");
   assert.equal(meta(html, "property", "og:title"), "Mis apps");
   assert.equal(meta(html, "property", "og:description"), meta(html, "name", "description"));
@@ -73,7 +81,7 @@ const sections = (html) => [...html.matchAll(/<section class="platform" data-os=
 
 test("cada plataforma agrupa los SHA-256 en un solo «Detalles técnicos»", () => {
   const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
-  const html = renderPage(apps, config);
+  const html = appPage(config, [desktop, android]);
   assert.doesNotMatch(html, /class="sha"/);
   for (const [os, section] of sections(html)) {
     const tech = section.match(/<details class="tech">[\s\S]*?<\/details>/g) ?? [];
@@ -89,47 +97,62 @@ test("cada plataforma agrupa los SHA-256 en un solo «Detalles técnicos»", () 
 
 test("la ayuda de instalación se enlaza bajo el botón principal, no en cada tarjeta", () => {
   const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
-  const html = renderPage(apps, config);
+  const html = appPage(config, [desktop, android]);
   for (const [os, section] of sections(html)) assert.doesNotMatch(section, /ayuda\.html#(android|windows|macos|linux)/, os);
   assert.equal(html.match(/href="ayuda\.html#windows"/g)?.length, 1);
 });
 
-test("con una sola app no hay índice", () => {
-  const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
-  assert.doesNotMatch(renderPage(apps, config), /class="app-index"/);
+test("la portada lista cada app con icono, nombre y descripción, y enlaza a su página sin descargas", () => {
+  const html = renderPage(buildCatalog(withGame, [desktop, android], NOW).files["apps.json"], withGame);
+  const cards = [...html.matchAll(/<a class="app-card" href="([^"]+)">([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map((m) => m[1]), ["melomango.html", "castillito.html"]);
+  assert.match(cards[0][2], /<img class="icon" src="icons\/melomango\.svg" width="64" height="64" alt="">/);
+  assert.match(cards[0][2], /<h2>Melomango<\/h2>/);
+  assert.ok(cards[0][2].includes(config.apps[0].description));
+  assert.match(cards[1][2], /<h2>Castillito <span class="badge">Juego<\/span><\/h2>/);
+  assert.doesNotMatch(html, /releases\/download|class="primary|<article/);
 });
 
-test("con varias apps, un índice arriba enlaza a cada ficha y ofrece la descarga de cada sistema", () => {
-  const apps = buildCatalog(withGame, [desktop, android], NOW).files["apps.json"];
-  const html = renderPage(apps, withGame);
-  const index = html.match(/<nav class="app-index"[^>]*>[\s\S]*?<\/nav>/)?.[0];
-  assert.ok(index, "falta el índice");
-  assert.ok(html.indexOf(index) < html.indexOf('<article class="app"'), "el índice va antes de las fichas");
-  assert.match(index, /href="#melomango"/);
-  assert.match(index, /href="#castillito"/);
-  assert.match(index, /<img class="icon" src="icons\/castillito\.svg"/);
-  assert.match(index, /class="index-download" data-os="windows" href="[^"]+melomango-0\.14\.0-windows-x64\.exe" hidden/);
-  assert.match(index, /class="index-download" data-os="android" href="[^"]+melomango-0\.1\.0-android\.apk" hidden/);
+test("la página de una app lleva su título, vuelta a la portada y Open Graph propio", () => {
+  const html = appPage(config, [desktop, android]);
+  assert.match(html, /<title>Melomango · Mis apps<\/title>/);
+  assert.match(html, /<a href="\.\/">← Mis apps<\/a>/);
+  assert.equal(meta(html, "name", "description"), config.apps[0].description);
+  assert.equal(meta(html, "property", "og:title"), "Melomango");
+  assert.equal(meta(html, "property", "og:description"), config.apps[0].description);
+  assert.equal(meta(html, "property", "og:url"), `${config.siteUrl}/melomango.html`);
+  assert.equal(meta(html, "property", "og:image"), `${config.siteUrl}/icons/melomango.png`);
 });
 
-test("los juegos llevan la etiqueta «Juego» en el índice y en su ficha", () => {
-  const apps = buildCatalog(withGame, [desktop, android], NOW).files["apps.json"];
-  const html = renderPage(apps, withGame);
-  assert.equal(html.match(/<span class="badge">Juego<\/span>/g)?.length, 2);
-  const melomango = html.match(/<article class="app" id="melomango">[\s\S]*?<\/article>/)[0];
-  assert.doesNotMatch(melomango, /badge/);
+test("sin imagen propia, la página de una app comparte la de la web", () => {
+  const html = appPage(withGame, [desktop, android], "castillito");
+  assert.equal(meta(html, "property", "og:image"), `${config.siteUrl}/og.png`);
+});
+
+test("el subtítulo sale en la portada y en la página de la app", () => {
+  const titled = { ...withGame, apps: withGame.apps.map((a) => (a.id === "castillito" ? { ...a, subtitle: "La leyenda del Rey Tahúr" } : a)) };
+  const home = renderPage(buildCatalog(titled, [desktop, android], NOW).files["apps.json"], titled);
+  assert.match(home, /<h2>Castillito <span class="badge">Juego<\/span><\/h2>\s*<p class="subtitle">La leyenda del Rey Tahúr<\/p>/);
+  const page = appPage(titled, [desktop, android], "castillito");
+  assert.match(page, /<h1>Castillito <span class="badge">Juego<\/span><\/h1>\s*<p class="subtitle">La leyenda del Rey Tahúr<\/p>/);
+  assert.match(page, /<title>Castillito: La leyenda del Rey Tahúr · Mis apps<\/title>/);
+});
+
+test("los juegos llevan la etiqueta «Juego» en su página; las apps no", () => {
+  assert.match(appPage(withGame, [desktop, android], "castillito"), /<span class="badge">Juego<\/span>/);
+  assert.doesNotMatch(appPage(withGame, [desktop, android]), /class="badge"/);
 });
 
 test("una plataforma sin versión sale como Próximamente", () => {
   const apps = buildCatalog(config, [desktop], NOW).files["apps.json"];
-  const html = renderPage(apps, config);
+  const html = appPage(config, [desktop]);
   assert.match(html, /<h3>Android<\/h3>\s*<p class="meta">Próximamente<\/p>/);
   assert.doesNotMatch(html, /Descargar para Android/);
 });
 
 test("la descarga principal de Windows es el .exe", () => {
   const apps = buildCatalog(config, [desktop], NOW).files["apps.json"];
-  const primary = renderPage(apps, config).match(/<div class="primary" data-os="windows"[\s\S]*?<\/div>/)[0];
+  const primary = appPage(config, [desktop]).match(/<div class="primary" data-os="windows"[\s\S]*?<\/div>/)[0];
   assert.match(primary, /windows-x64\.exe"/);
   assert.match(primary, /3,9 MB/);
 });
@@ -187,7 +210,7 @@ test("no se pliega una sola línea", () => {
 test("la página resume las notas largas", () => {
   const long = structuredClone(desktop);
   long.notes = Array.from({ length: 12 }, (_, i) => `- Punto ${i + 1}`).join("\n");
-  const html = renderPage(buildCatalog(config, [long, android], NOW).files["apps.json"], config);
+  const html = appPage(config, [long, android]);
   const windows = sections(html).find(([os]) => os === "windows")[1];
   assert.match(windows, /<li>Punto 8<\/li><\/ul>\n<details class="more">/);
 });
@@ -202,7 +225,7 @@ test("formatSize", () => {
 });
 
 test("el QR declara el tamaño con que se pinta", () => {
-  const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
+  const html = appPage(config, [desktop, android]);
   assert.match(html, /<img src="qr\/[^"]+" width="132" height="132"/);
 });
 
@@ -212,7 +235,7 @@ test("las capturas salen en la ficha tras la descarga principal, con su tamaño 
     { src: "screenshots/melomango/inicio.webp", alt: "Pantalla de inicio", width: 1280, height: 800 },
     { src: "screenshots/melomango/movil.webp", alt: "Inicio en el móvil", width: 540, height: 1200 },
   ];
-  const html = renderPage(buildCatalog(withShots, [desktop, android], NOW).files["apps.json"], withShots);
+  const html = appPage(withShots, [desktop, android]);
   const article = html.match(/<article class="app" id="melomango">[\s\S]*?<\/article>/)[0];
   const shots = article.match(/<ul class="shots"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(shots, "faltan las capturas");
@@ -223,14 +246,14 @@ test("las capturas salen en la ficha tras la descarga principal, con su tamaño 
 });
 
 test("sin capturas no hay galería", () => {
-  const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
+  const html = appPage(config, [desktop, android]);
   assert.doesNotMatch(html, /class="shots"/);
 });
 
 const noneFor = (html, os) => html.match(new RegExp(`<p class="primary-none" data-os="${os}" hidden>([^<]*)</p>`))?.[1];
 
 test("cada sistema sin descarga tiene su mensaje, con el QR como salida en escritorio", () => {
-  const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
+  const html = appPage(config, [desktop, android]);
   assert.equal(noneFor(html, "macos"), "Melomango no está disponible para macOS. Si tienes un móvil Android, escanea el código QR para descargarla allí. Estas son todas las descargas:");
   assert.equal(noneFor(html, "linux"), "Melomango no está disponible para Linux. Si tienes un móvil Android, escanea el código QR para descargarla allí. Estas son todas las descargas:");
   assert.equal(noneFor(html, "ios"), "Melomango no está disponible para iPhone ni iPad. Estas son todas las descargas:");
@@ -241,13 +264,13 @@ test("cada sistema sin descarga tiene su mensaje, con el QR como salida en escri
 
 test("una plataforma prevista sin versión llega pronto, y sin APK no se ofrece el QR", () => {
   const planned = { ...config, apps: [{ ...config.apps[0], platforms: ["android", "windows", "macos"] }] };
-  const html = renderPage(buildCatalog(planned, [desktop], NOW).files["apps.json"], planned);
+  const html = appPage(planned, [desktop]);
   assert.equal(noneFor(html, "macos"), "Melomango para macOS llegará pronto. Estas son todas las descargas:");
   assert.equal(noneFor(html, "android"), "Melomango para Android llegará pronto. Estas son todas las descargas:");
   assert.equal(noneFor(html, "linux"), "Melomango no está disponible para Linux. Estas son todas las descargas:");
 });
 
 test("una app sin ninguna versión no lleva mensajes de sistema", () => {
-  const html = renderPage(buildCatalog(config, [], NOW).files["apps.json"], config);
+  const html = appPage(config, []);
   assert.doesNotMatch(html, /class="primary-none"/);
 });

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { JSDOM, ResourceLoader } from "jsdom";
 import { buildCatalog } from "../scripts/catalog.mjs";
-import { renderPage } from "../scripts/site.mjs";
+import { renderAppPage } from "../scripts/site.mjs";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), "utf8"));
 const config = readJson("../catalog.json");
@@ -12,7 +12,7 @@ const manifests = [
   readJson("../examples/releases/melomango-v0.14.0/manifest.json"),
   readJson("../examples/releases/melomango-android-v0.1.0/manifest.json"),
 ];
-const html = renderPage(buildCatalog(config, manifests, { now: "2026-11-25T12:00:00Z" }).files["apps.json"], config);
+const html = renderAppPage(buildCatalog(config, manifests, { now: "2026-11-25T12:00:00Z" }).files["apps.json"].apps[0], config);
 const appJs = fs.readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
 
 const UA = {
@@ -64,16 +64,4 @@ test("desde un sistema con descarga no sale ningún mensaje", () => {
 
 test("sin JavaScript no hay desplegable de otras plataformas", () => {
   assert.doesNotMatch(html, /class="others"/);
-});
-
-test("en el índice se muestra la descarga del sistema del visitante", () => {
-  const withGame = {
-    ...config,
-    apps: [...config.apps, { id: "castillito", name: "Castillito", description: "Un juego.", icon: "icons/castillito.svg", platforms: ["android"], kind: "game" }],
-  };
-  const page = renderPage(buildCatalog(withGame, manifests, { now: "2026-11-25T12:00:00Z" }).files["apps.json"], withGame);
-  const dom = new JSDOM(page, { resources: new ResourceLoader({ userAgent: UA.windows }), runScripts: "outside-only" });
-  dom.window.eval(appJs);
-  const links = [...dom.window.document.querySelectorAll(".index-download")];
-  assert.deepEqual(links.filter((a) => !a.hidden).map((a) => a.dataset.os), ["windows"]);
 });

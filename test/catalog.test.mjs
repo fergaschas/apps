@@ -49,6 +49,31 @@ test("una app puede llevar capturas con texto alternativo y tamaño", () => {
   assert.notDeepEqual(validateSchema("catalog", withShots), []);
 });
 
+test("una app puede llevar subtítulo e imagen PNG para compartir", () => {
+  const extra = clone(config);
+  Object.assign(extra.apps[0], { subtitle: "Un subtítulo", image: "icons/melomango.png" });
+  assert.deepEqual(validateSchema("catalog", extra), []);
+  extra.apps[0].image = "icons/melomango.svg";
+  assert.notDeepEqual(validateSchema("catalog", extra), [], "las vistas previas no admiten SVG");
+});
+
+test("los iconos, imágenes y capturas de catalog.json existen", () => {
+  for (const app of config.apps) {
+    for (const file of [app.icon, app.image, ...(app.screenshots ?? []).map((s) => s.src)].filter(Boolean)) {
+      assert.ok(fs.existsSync(new URL(`../${file}`, import.meta.url)), `${app.id}: falta ${file}`);
+    }
+  }
+});
+
+test("Castillito sale en el catálogo como juego, con su subtítulo", () => {
+  const castillito = config.apps.find((a) => a.id === "castillito");
+  assert.ok(castillito, "falta Castillito en catalog.json");
+  assert.equal(castillito.name, "Castillito");
+  assert.equal(castillito.subtitle, "La leyenda del Rey Tahúr");
+  assert.equal(castillito.kind, "game");
+  assert.ok(castillito.platforms.includes("android"));
+});
+
 test("rechaza un manifest con errores de esquema", () => {
   const cases = {
     "sha256 mal": (m) => (m.platforms.windows.assets[0].sha256 = "ABC"),

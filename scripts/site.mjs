@@ -218,36 +218,6 @@ const platformOrder = (app, wanted) => [...wanted, ...Object.keys(app.platforms)
 
 const badge = (app) => (app.kind === "game" ? ` <span class="badge">Juego</span>` : "");
 
-/** Índice de la parte de arriba, cuando hay más de una app: enlace a la ficha y descarga de cada sistema. */
-function renderIndex(apps, wanted) {
-  if (apps.length < 2) return "";
-  const cards = apps.map((app) => {
-    const downloads = platformOrder(app, wanted[app.id] ?? [])
-      .filter((p) => app.platforms[p])
-      .map((p) => {
-        const asset = mainAsset(p, app.platforms[p]);
-        return asset
-          ? `
-            <a class="index-download" data-os="${p}" href="${esc(asset.url)}" hidden>Descargar para ${PLATFORM_LABEL[p]} · ${formatSize(asset.size)}</a>`
-          : "";
-      })
-      .join("");
-    return `
-        <li class="index-card">
-          <img class="icon" src="${esc(app.icon)}" width="48" height="48" alt="">
-          <div>
-            <a class="index-name" href="#${esc(app.id)}">${esc(app.name)}</a>${badge(app)}
-            <p>${esc(app.description)}</p>${downloads}
-          </div>
-        </li>`;
-  });
-  return `
-    <nav class="app-index" aria-label="Apps">
-      <ul>${cards.join("")}
-      </ul>
-    </nav>`;
-}
-
 const VISITOR_LABEL = { ...PLATFORM_LABEL, ios: "iPhone ni iPad", "": "tu sistema" };
 
 /**
@@ -281,6 +251,12 @@ function renderShots(app) {
       </ul>`;
 }
 
+/** Nombre (con la etiqueta de juego) y subtítulo, para la portada (h2) y la página de la app (h1). */
+function appTitle(app, tag) {
+  return `<${tag}>${esc(app.name)}${badge(app)}</${tag}>${app.subtitle ? `
+          <p class="subtitle">${esc(app.subtitle)}</p>` : ""}`;
+}
+
 function renderApp(app, wanted) {
   const order = platformOrder(app, wanted);
   const available = order.filter((p) => app.platforms[p]);
@@ -289,7 +265,7 @@ function renderApp(app, wanted) {
       <header class="app-head">
         <img class="icon" src="${esc(app.icon)}" width="64" height="64" alt="">
         <div>
-          <h2>${esc(app.name)}${badge(app)}</h2>
+          ${appTitle(app, "h1")}
           <p>${esc(app.description)}</p>
           ${app.homepage ? `<a class="homepage" href="${esc(app.homepage)}" rel="noopener">Página del proyecto</a>` : ""}
         </div>
@@ -301,13 +277,24 @@ ${renderUnavailable(app, wanted, available)}
     </article>`;
 }
 
-/**
- * Página principal. `apps` es apps.json y `config` es catalog.json (de él sale el
- * orden de las plataformas y las que aún no tienen versión, que salen como "Próximamente").
- */
-export function renderPage(apps, config) {
-  const wanted = Object.fromEntries(config.apps.map((a) => [a.id, a.platforms]));
-  const repoUrl = `https://github.com/${config.repo}`;
+/** Tarjeta de la portada: icono, nombre y descripción, que lleva a la página de la app. */
+function renderCard(app) {
+  return `
+      <li>
+        <a class="app-card" href="${esc(app.id)}.html">
+          <img class="icon" src="${esc(app.icon)}" width="64" height="64" alt="">
+          <div>
+            ${appTitle(app, "h2")}
+            <p>${esc(app.description)}</p>
+          </div>
+        </a>
+      </li>`;
+}
+
+const SITE_DESCRIPTION = "Descargas de mis apps para Android y escritorio.";
+
+/** El <head> de las dos páginas generadas. `path` es la ruta de la página dentro de la web. */
+function renderHead(config, { title, ogTitle, description, path, image }) {
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -315,35 +302,69 @@ export function renderPage(apps, config) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light dark">
-  <title>Mis apps</title>
-  <meta name="description" content="Descargas de mis apps para Android y escritorio.">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mis apps">
-  <meta property="og:title" content="Mis apps">
-  <meta property="og:description" content="Descargas de mis apps para Android y escritorio.">
-  <meta property="og:url" content="${esc(config.siteUrl)}/">
-  <meta property="og:image" content="${esc(config.siteUrl)}/og.png">
-  <meta property="og:image:alt" content="Icono de Mis apps: cuatro apps en cuadrícula">
+  <meta property="og:title" content="${esc(ogTitle)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(config.siteUrl)}/${esc(path)}">
+  <meta property="og:image" content="${esc(config.siteUrl)}/${esc(image?.src ?? "og.png")}">
+  <meta property="og:image:alt" content="${esc(image?.alt ?? "Icono de Mis apps: cuatro apps en cuadrícula")}">
   <meta property="og:locale" content="es_ES">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
-</head>
+</head>`;
+}
+
+function renderFooter(config, generated) {
+  const repoUrl = `https://github.com/${config.repo}`;
+  return `
+  <footer>
+    <p>El código de estas apps está en repositorios privados; aquí solo se publican las versiones. Comprueba el SHA-256 si descargas desde otro sitio.</p>
+    <p><a href="ayuda.html">Cómo instalar</a> · <a href="${repoUrl}">Repositorio</a> · <a href="apps.json">apps.json</a> · Actualizada el <time datetime="${esc(generated)}">${formatDate(generated)}</time></p>
+  </footer>
+</body>
+</html>
+`;
+}
+
+/** Portada: una tarjeta por app de apps.json, en su orden, que lleva a la página de la app. */
+export function renderPage(apps, config) {
+  const repoUrl = `https://github.com/${config.repo}`;
+  return `${renderHead(config, { title: "Mis apps", ogTitle: "Mis apps", description: SITE_DESCRIPTION, path: "" })}
 <body>
   <main>
     <header class="site-head">
       <h1>Mis apps</h1>
       <p>Descargas para Android y escritorio. Las versiones se publican en <a href="${repoUrl}/releases">GitHub Releases</a> y esta página se actualiza sola.</p>
     </header>
-${renderIndex(apps.apps, wanted)}
-${apps.apps.map((app) => renderApp(app, wanted[app.id] ?? [])).join("\n")}
-  </main>
-  <footer>
-    <p>El código de estas apps está en repositorios privados; aquí solo se publican las versiones. Comprueba el SHA-256 si descargas desde otro sitio.</p>
-    <p><a href="ayuda.html">Cómo instalar</a> · <a href="${repoUrl}">Repositorio</a> · <a href="apps.json">apps.json</a> · Actualizada el <time datetime="${esc(apps.generated)}">${formatDate(apps.generated)}</time></p>
-  </footer>
-</body>
-</html>
-`;
+    <ul class="app-list">${apps.apps.map(renderCard).join("")}
+    </ul>
+  </main>${renderFooter(config, apps.generated)}`;
+}
+
+/**
+ * Página de una app (`<id>.html`), con sus descargas. `app` es su entrada de apps.json y
+ * `config` es catalog.json (de él sale el orden de las plataformas y las que aún no tienen
+ * versión, que salen como «Próximamente»).
+ */
+export function renderAppPage(app, config, { generated = new Date().toISOString() } = {}) {
+  const wanted = config.apps.find((a) => a.id === app.id)?.platforms ?? [];
+  const name = app.subtitle ? `${app.name}: ${app.subtitle}` : app.name;
+  const head = renderHead(config, {
+    title: `${name} · Mis apps`,
+    ogTitle: name,
+    description: app.description,
+    path: `${app.id}.html`,
+    image: app.image && { src: app.image, alt: `Icono de ${app.name}` },
+  });
+  return `${head}
+<body>
+  <main>
+    <p class="back"><a href="./">← Mis apps</a></p>
+${renderApp(app, wanted)}
+  </main>${renderFooter(config, generated)}`;
 }

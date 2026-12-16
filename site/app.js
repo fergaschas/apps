@@ -45,9 +45,6 @@ for (const app of document.querySelectorAll(".app")) {
   }
 }
 
-// Índice (con varias apps): la descarga del sistema del visitante en cada tarjeta.
-if (os) for (const link of document.querySelectorAll(`.index-download[data-os="${os}"]`)) link.hidden = false;
-
 // Página de ayuda: destaca la sección del sistema del visitante.
 if (os) document.querySelector(`.help-section[data-os="${os}"]`)?.classList.add("current");
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Monta la web completa de GitHub Pages: el catálogo (apps.json, <app>/latest.json y
-// <app>/tauri.json), los QR de los APK, los esquemas, los iconos, las capturas y index.html.
+// <app>/tauri.json), los QR de los APK, los esquemas, los iconos, las capturas, index.html (la portada) y
+// <app>.html (la página de cada app, con sus descargas).
 //
 //   node scripts/build-site.mjs --manifests <carpeta> --out <carpeta> [--now <fecha ISO>] [--skip-invalid]
 //
@@ -13,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import QRCode from "qrcode";
 import { buildCatalog, loadManifests, validateCatalogFiles, validateSchema } from "./catalog.mjs";
-import { qrPath, renderPage } from "./site.mjs";
+import { qrPath, renderAppPage, renderPage } from "./site.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -73,6 +74,7 @@ for (const app of apps.apps) {
 }
 
 write("index.html", renderPage(apps, config));
+for (const app of apps.apps) write(`${app.id}.html`, renderAppPage(app, config, { generated: apps.generated }));
 write(".nojekyll", "");
 
 const count = apps.apps.map((a) => `${a.name} (${Object.keys(a.platforms).join(", ") || "sin versiones"})`).join("; ");

@@ -74,7 +74,6 @@ summary {
 }
 
 .help-link,
-.index-download,
 footer a {
   display: inline-block;
   padding-block: 2px;
@@ -128,7 +127,7 @@ h3 {
   border-radius: 14px;
 }
 
-.app-head h2 {
+.app-head h1 {
   font-size: 1.5rem;
 }
 
@@ -145,60 +144,6 @@ h3 {
   vertical-align: middle;
 }
 
-/* --- Índice (con varias apps) ---------------------------------------------- */
-
-.app-index ul {
-  list-style: none;
-  margin: 0 0 24px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
-
-.index-card {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.index-card .icon {
-  border-radius: 11px;
-}
-
-.index-name {
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.index-name:hover {
-  text-decoration: underline;
-}
-
-.index-card p {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-
-.index-download {
-  display: inline-block;
-  margin-top: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
 .app-head p {
   margin: 4px 0 0;
   color: var(--muted);
@@ -208,6 +153,67 @@ h3 {
   display: inline-block;
   margin-top: 6px;
   font-size: 0.9rem;
+}
+
+/* Página de una app: «← Mis apps» encima de la ficha. */
+main > .back {
+  padding-top: 24px;
+}
+
+/* --- Portada: una tarjeta por app ------------------------------------------ */
+
+.app-list {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.app-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  height: 100%;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.app-card:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+}
+
+.app-card h2 {
+  font-size: 1.25rem;
+}
+
+.app-card p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.app-card .subtitle {
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-card {
+    transition: none;
+  }
 }
 
 /* --- Capturas ---------------------------------------------------------------- */

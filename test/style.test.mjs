@@ -49,7 +49,7 @@ const rule = (selector) => css.match(new RegExp(`(?:^|\\n)${selector.replace(/[.
 
 test("los desplegables y los enlaces sueltos tienen zona de toque de 24 px", () => {
   assert.match(rule("summary"), /padding-block:\s*3px/);
-  const links = rule(".help-link,\n.index-download,\nfooter a");
+  const links = rule(".help-link,\nfooter a");
   assert.match(links, /display:\s*inline-block/);
   assert.match(links, /padding-block:\s*[2-9]px/);
 });
@@ -76,4 +76,13 @@ test("el párrafo de la cabecera no parte sus enlaces ni deja una palabra sola",
 test("el favicon usa el acento de la paleta clara", () => {
   const favicon = fs.readFileSync(new URL("../site/favicon.svg", import.meta.url), "utf8");
   assert.ok(favicon.includes(`fill="${light.accent}"`), `el favicon no usa ${light.accent}`);
+});
+
+test("la descripción de la ficha va en gris y pegada al nombre", () => {
+  assert.match(rule(".app-head p"), /margin:\s*4px 0 0;[\s\S]*color:\s*var\(--muted\)/);
+  assert.match(rule(".homepage"), /display:\s*inline-block/);
+});
+
+test("el enlace de vuelta de la página de una app deja aire arriba", () => {
+  assert.match(rule("main > .back"), /padding-top:\s*\d+px/);
 });
