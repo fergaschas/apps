@@ -1,0 +1,7 @@
+{
+  "$schema": "https://fergaschas.github.io/apps/schemas/latest.schema.json",
+  "schemaVersion": 1,
+  "app": "castillito",
+  "generated": "2026-11-25T12:00:00Z",
+  "platforms": {}
+}

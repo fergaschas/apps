@@ -8,6 +8,7 @@
       "name": "Melomango",
       "description": "Reproductor de música en streaming gratuito: suena desde YouTube, con playlists, Me gusta, letras sincronizadas, emisoras de radio e importación de Spotify.",
       "icon": "icons/melomango.svg",
+      "image": "icons/melomango.png",
       "platforms": {
         "android": {
           "version": "0.1.0",
@@ -61,6 +62,17 @@
       },
       "latest": "melomango/latest.json",
       "tauri": "melomango/tauri.json"
+    },
+    {
+      "id": "castillito",
+      "name": "Castillito",
+      "subtitle": "La leyenda del Rey Tahúr",
+      "kind": "game",
+      "description": "Juego de cartas por turnos: defiende tu castillo de cartas boca abajo y derriba los de tus rivales; gana el último que quede en pie. De 2 a 4 jugadores, contra la máquina o con amigos en la misma wifi.",
+      "icon": "icons/castillito.svg",
+      "image": "icons/castillito.png",
+      "platforms": {},
+      "latest": "castillito/latest.json"
     }
   ]
 }
