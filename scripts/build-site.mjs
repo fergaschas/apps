@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Monta la web completa de GitHub Pages: el catálogo (apps.json, <app>/latest.json y
-// <app>/tauri.json), los QR de los APK, los esquemas, los iconos y index.html.
+// <app>/tauri.json), los QR de los APK, los esquemas, los iconos, las capturas y index.html.
 //
 //   node scripts/build-site.mjs --manifests <carpeta> --out <carpeta> [--now <fecha ISO>] [--skip-invalid]
 //
@@ -62,6 +62,7 @@ for (const [file, data] of Object.entries(files)) write(file, JSON.stringify(dat
 
 fs.cpSync(path.join(ROOT, "site"), out, { recursive: true });
 fs.cpSync(path.join(ROOT, "icons"), path.join(out, "icons"), { recursive: true });
+if (fs.existsSync(path.join(ROOT, "screenshots"))) fs.cpSync(path.join(ROOT, "screenshots"), path.join(out, "screenshots"), { recursive: true });
 fs.cpSync(path.join(ROOT, "schemas"), path.join(out, "schemas"), { recursive: true });
 
 const apps = files["apps.json"];

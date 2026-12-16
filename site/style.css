@@ -205,6 +205,45 @@ h3 {
   font-size: 0.9rem;
 }
 
+/* --- Capturas ---------------------------------------------------------------- */
+
+.shots {
+  list-style: none;
+  margin: 20px -24px 0;
+  padding: 0 24px 8px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 24px;
+}
+
+.shots li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.shots img {
+  display: block;
+  height: 240px;
+  width: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+@media (max-width: 520px) {
+  .shots {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+
+  .shots img {
+    height: 200px;
+  }
+}
+
 /* --- Descarga principal ---------------------------------------------------- */
 
 .primary {

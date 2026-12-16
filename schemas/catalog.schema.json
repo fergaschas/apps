@@ -42,7 +42,23 @@
         "description": { "description": "Una o dos frases para la tarjeta de la web.", "type": "string", "minLength": 1, "maxLength": 300 },
         "icon": { "description": "Ruta del icono dentro de la web (relativa a siteUrl).", "type": "string", "pattern": "^[a-z0-9/._-]+\\.(svg|png|webp)$" },
         "homepage": { "description": "Página del proyecto, si es pública.", "type": "string", "format": "uri" },
-        "kind": { "description": "Qué es: una app (por defecto) o un juego. Los juegos llevan la etiqueta «Juego» en la web.", "enum": ["app", "game"] }
+        "kind": { "description": "Qué es: una app (por defecto) o un juego. Los juegos llevan la etiqueta «Juego» en la web.", "enum": ["app", "game"] },
+        "screenshots": {
+          "description": "Capturas para la ficha, en orden. Los archivos van en screenshots/ de este repo.",
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["src", "alt", "width", "height"],
+            "additionalProperties": false,
+            "properties": {
+              "src": { "description": "Ruta dentro de la web.", "type": "string", "pattern": "^screenshots/[a-z0-9/._-]+\\.(png|webp|jpg)$" },
+              "alt": { "description": "Qué se ve, para quien no ve la imagen.", "type": "string", "minLength": 1 },
+              "width": { "description": "Ancho en píxeles del archivo.", "type": "integer", "minimum": 1 },
+              "height": { "description": "Alto en píxeles del archivo.", "type": "integer", "minimum": 1 }
+            }
+          }
+        }
       }
     }
   }

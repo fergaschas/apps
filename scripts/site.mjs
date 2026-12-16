@@ -248,6 +248,18 @@ function renderIndex(apps, wanted) {
     </nav>`;
 }
 
+/** Capturas de la ficha, en una fila que se desliza en horizontal. */
+function renderShots(app) {
+  if (!app.screenshots?.length) return "";
+  const items = app.screenshots.map(
+    (shot) => `
+        <li><img src="${esc(shot.src)}" alt="${esc(shot.alt)}" width="${shot.width}" height="${shot.height}" loading="lazy" decoding="async"></li>`,
+  );
+  return `
+      <ul class="shots" aria-label="Capturas de ${esc(app.name)}">${items.join("")}
+      </ul>`;
+}
+
 function renderApp(app, wanted) {
   const order = platformOrder(app, wanted);
   const available = order.filter((p) => app.platforms[p]);
@@ -261,7 +273,7 @@ function renderApp(app, wanted) {
           ${app.homepage ? `<a class="homepage" href="${esc(app.homepage)}" rel="noopener">Página del proyecto</a>` : ""}
         </div>
       </header>
-      ${available.map((p) => renderPrimary(app, p, app.platforms[p])).join("")}
+      ${available.map((p) => renderPrimary(app, p, app.platforms[p])).join("")}${renderShots(app)}
       <p class="primary-none" hidden>${available.length ? `${esc(app.name)} no está disponible para tu sistema. Estas son todas las descargas:` : ""}</p>
       <div class="platforms">${order.map((p) => renderPlatform(p, app.platforms[p])).join("")}
       </div>

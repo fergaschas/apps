@@ -105,7 +105,12 @@ Qué apps salen en la web y sus datos fijos. Las versiones no van aquí: salen d
 }
 ```
 
-`homepage` y `kind` son opcionales. `kind` vale `"app"` (por defecto) o `"game"`: los juegos llevan la etiqueta «Juego» en la web. Con dos o más apps, la web añade arriba un índice con una tarjeta por app.
+`homepage`, `kind` y `screenshots` son opcionales:
+
+- `kind` vale `"app"` (por defecto) o `"game"`: los juegos llevan la etiqueta «Juego» en la web.
+- `screenshots` es una lista de hasta 6 capturas `{ "src": "screenshots/<app>/<nombre>.webp", "alt": "…", "width": 1280, "height": 800 }`. Los archivos van en la carpeta `screenshots/` de este repo (son públicos: sin datos personales ni portadas con derechos), y `width` y `height` son los del archivo, para que la página no salte al cargarlas. Salen en la ficha, debajo del botón de descarga, en una fila que se desliza.
+
+Con dos o más apps, la web añade arriba un índice con una tarjeta por app.
 
 ## apps.json y &lt;app&gt;/latest.json
 

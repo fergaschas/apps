@@ -41,6 +41,14 @@ test("una app puede marcarse como juego y llega así a apps.json", () => {
   assert.notDeepEqual(validateSchema("catalog", withGame), []);
 });
 
+test("una app puede llevar capturas con texto alternativo y tamaño", () => {
+  const withShots = clone(config);
+  withShots.apps[0].screenshots = [{ src: "screenshots/melomango/inicio.webp", alt: "Pantalla de inicio", width: 1280, height: 800 }];
+  assert.deepEqual(validateSchema("catalog", withShots), []);
+  delete withShots.apps[0].screenshots[0].alt;
+  assert.notDeepEqual(validateSchema("catalog", withShots), []);
+});
+
 test("rechaza un manifest con errores de esquema", () => {
   const cases = {
     "sha256 mal": (m) => (m.platforms.windows.assets[0].sha256 = "ABC"),

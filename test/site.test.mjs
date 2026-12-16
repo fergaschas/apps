@@ -205,3 +205,24 @@ test("el QR declara el tamaño con que se pinta", () => {
   const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
   assert.match(html, /<img src="qr\/[^"]+" width="132" height="132"/);
 });
+
+test("las capturas salen en la ficha tras la descarga principal, con su tamaño y carga diferida", () => {
+  const withShots = structuredClone(config);
+  withShots.apps[0].screenshots = [
+    { src: "screenshots/melomango/inicio.webp", alt: "Pantalla de inicio", width: 1280, height: 800 },
+    { src: "screenshots/melomango/movil.webp", alt: "Inicio en el móvil", width: 540, height: 1200 },
+  ];
+  const html = renderPage(buildCatalog(withShots, [desktop, android], NOW).files["apps.json"], withShots);
+  const article = html.match(/<article class="app" id="melomango">[\s\S]*?<\/article>/)[0];
+  const shots = article.match(/<ul class="shots"[\s\S]*?<\/ul>/)?.[0];
+  assert.ok(shots, "faltan las capturas");
+  assert.ok(article.indexOf(shots) > article.lastIndexOf('class="primary"'), "las capturas van después de la descarga principal");
+  assert.ok(article.indexOf(shots) < article.indexOf('class="platforms"'));
+  assert.match(shots, /<img src="screenshots\/melomango\/inicio\.webp" alt="Pantalla de inicio" width="1280" height="800" loading="lazy" decoding="async">/);
+  assert.match(shots, /alt="Inicio en el móvil" width="540" height="1200"/);
+});
+
+test("sin capturas no hay galería", () => {
+  const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
+  assert.doesNotMatch(html, /class="shots"/);
+});
