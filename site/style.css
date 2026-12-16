@@ -305,22 +305,45 @@ h3 {
   margin: 0;
 }
 
-/* --- SHA-256 ----------------------------------------------------------------- */
+/* --- Detalles técnicos (SHA-256) --------------------------------------------- */
 
-.sha {
-  flex-basis: 100%;
-  font-size: 0.85rem;
+.tech {
+  margin-top: 8px;
+  font-size: 0.9rem;
 }
 
-.sha summary {
+.tech summary {
   cursor: pointer;
   color: var(--muted);
   width: max-content;
 }
 
-.sha code {
-  display: block;
-  margin-top: 6px;
+.hashes {
+  margin: 8px 0;
+}
+
+.hashes dt {
+  font: 0.8rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--muted);
+}
+
+.hashes dt + dd {
+  margin: 4px 0 0;
+}
+
+.hashes dd + dt {
+  margin-top: 10px;
+}
+
+.hashes dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.hashes code {
+  flex: 1 1 32ch;
   padding: 8px 10px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -330,7 +353,6 @@ h3 {
 }
 
 .copy {
-  margin-top: 6px;
   padding: 4px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;

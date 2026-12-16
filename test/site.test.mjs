@@ -69,6 +69,31 @@ test("la imagen de Open Graph es un PNG cuadrado de al menos 200 px", () => {
   assert.ok(width >= 200, `mide ${width} px`);
 });
 
+const sections = (html) => [...html.matchAll(/<section class="platform" data-os="(\w+)">[\s\S]*?<\/section>/g)].map((m) => [m[1], m[0]]);
+
+test("cada plataforma agrupa los SHA-256 en un solo «Detalles técnicos»", () => {
+  const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
+  const html = renderPage(apps, config);
+  assert.doesNotMatch(html, /class="sha"/);
+  for (const [os, section] of sections(html)) {
+    const tech = section.match(/<details class="tech">[\s\S]*?<\/details>/g) ?? [];
+    assert.equal(tech.length, 1, `${os}: un desplegable de detalles técnicos`);
+    assert.match(tech[0], /<summary>Detalles técnicos<\/summary>/);
+    for (const asset of apps.apps[0].platforms[os].assets.filter((a) => a.download !== false)) {
+      assert.ok(tech[0].includes(asset.sha256), `${os}: falta el SHA-256 de ${asset.file}`);
+      assert.ok(tech[0].includes(asset.file), `${os}: falta el nombre de ${asset.file}`);
+    }
+    assert.equal(tech[0].match(/href="ayuda\.html#sha256"/g)?.length, 1);
+  }
+});
+
+test("la ayuda de instalación se enlaza bajo el botón principal, no en cada tarjeta", () => {
+  const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
+  const html = renderPage(apps, config);
+  for (const [os, section] of sections(html)) assert.doesNotMatch(section, /ayuda\.html#(android|windows|macos|linux)/, os);
+  assert.equal(html.match(/href="ayuda\.html#windows"/g)?.length, 1);
+});
+
 test("con una sola app no hay índice", () => {
   const apps = buildCatalog(config, [desktop, android], NOW).files["apps.json"];
   assert.doesNotMatch(renderPage(apps, config), /class="app-index"/);

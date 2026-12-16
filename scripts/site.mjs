@@ -117,12 +117,6 @@ function renderAsset(asset, platform) {
             <li class="file">
               <a href="${esc(asset.url)}">${esc(assetLabel(asset))}</a>
               <span class="meta">${formatSize(asset.size)}</span>
-              <details class="sha">
-                <summary>SHA-256</summary>
-                <code>${esc(asset.sha256)}</code>
-                <button type="button" class="copy" data-copy="${esc(asset.sha256)}" hidden>Copiar</button>
-                <a class="help-link" href="ayuda.html#sha256">Cómo comprobarlo</a>
-              </details>
               ${
                 platform === "android"
                   ? `<figure class="qr">
@@ -149,12 +143,29 @@ function renderPlatform(platform, data) {
           <p class="meta"><time datetime="${esc(data.date)}">${formatDate(data.date)}</time>${req ? ` · ${esc(req)}` : ""}</p>
           <ul class="files">${downloadable(data).map((a) => renderAsset(a, platform)).join("")}
           </ul>
-          <a class="help-link" href="ayuda.html#${platform}">Cómo instalarlo</a>
           <details class="notes">
             <summary>Novedades de la ${esc(data.version)}</summary>
             ${renderNotes(data.notes)}
-          </details>
+          </details>${renderTech(data)}
         </section>`;
+}
+
+/** Nombre y SHA-256 de cada archivo de una plataforma, plegados. */
+function renderTech(data) {
+  const hashes = downloadable(data)
+    .map(
+      (a) => `
+              <dt>${esc(a.file)}</dt>
+              <dd><code>${esc(a.sha256)}</code> <button type="button" class="copy" data-copy="${esc(a.sha256)}" hidden>Copiar</button></dd>`,
+    )
+    .join("");
+  return `
+          <details class="tech">
+            <summary>Detalles técnicos</summary>
+            <dl class="hashes">${hashes}
+            </dl>
+            <a class="help-link" href="ayuda.html#sha256">Cómo comprobar el SHA-256</a>
+          </details>`;
 }
 
 /** Plataformas en el orden de catalog.json, y después las que tengan versión sin estar en él. */
