@@ -19,6 +19,7 @@ const UA = {
   windows: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
   android: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36",
   macos: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+  otro: "Mozilla/5.0 (PlayStation 5 7.00) AppleWebKit/605.1.15 (KHTML, like Gecko)",
 };
 
 /** Carga la página como la vería un visitante de `os` y ejecuta app.js. */
@@ -48,7 +49,17 @@ test("desde un sistema sin descarga, se ven todas las plataformas sin plegar", (
   const doc = visit("macos");
   assert.equal(doc.querySelector("details.others"), null);
   assert.deepEqual([...platformsOf(doc).children].map((el) => el.dataset.os), ["android", "windows"]);
-  assert.equal(doc.querySelector(".primary-none").hidden, false);
+  const shown = [...doc.querySelectorAll(".primary-none")].filter((p) => !p.hidden);
+  assert.deepEqual(shown.map((p) => p.dataset.os), ["macos"]);
+});
+
+test("desde un sistema que no se reconoce, sale el mensaje genérico", () => {
+  const shown = [...visit("otro").querySelectorAll(".primary-none")].filter((p) => !p.hidden);
+  assert.deepEqual(shown.map((p) => p.dataset.os), [""]);
+});
+
+test("desde un sistema con descarga no sale ningún mensaje", () => {
+  assert.equal([...visit("windows").querySelectorAll(".primary-none")].filter((p) => !p.hidden).length, 0);
 });
 
 test("sin JavaScript no hay desplegable de otras plataformas", () => {

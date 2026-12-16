@@ -248,6 +248,27 @@ function renderIndex(apps, wanted) {
     </nav>`;
 }
 
+const VISITOR_LABEL = { ...PLATFORM_LABEL, ios: "iPhone ni iPad", "": "tu sistema" };
+
+/**
+ * Un mensaje por cada sistema del visitante sin descarga (y uno genérico, data-os="",
+ * para un sistema que no se reconoce). app.js muestra el que toca.
+ */
+function renderUnavailable(app, wanted, available) {
+  if (!available.length) return "";
+  const qr = available.includes("android") ? " Si tienes un móvil Android, escanea el código QR para descargarla allí." : "";
+  return Object.keys(VISITOR_LABEL)
+    .filter((os) => !available.includes(os))
+    .map((os) => {
+      const label = VISITOR_LABEL[os];
+      const why = wanted.includes(os) ? `${app.name} para ${label} llegará pronto.` : `${app.name} no está disponible para ${label}.`;
+      const hint = ["windows", "macos", "linux"].includes(os) ? qr : "";
+      return `
+      <p class="primary-none" data-os="${os}" hidden>${esc(why + hint)} Estas son todas las descargas:</p>`;
+    })
+    .join("");
+}
+
 /** Capturas de la ficha, en una fila que se desliza en horizontal. */
 function renderShots(app) {
   if (!app.screenshots?.length) return "";
@@ -274,7 +295,7 @@ function renderApp(app, wanted) {
         </div>
       </header>
       ${available.map((p) => renderPrimary(app, p, app.platforms[p])).join("")}${renderShots(app)}
-      <p class="primary-none" hidden>${available.length ? `${esc(app.name)} no está disponible para tu sistema. Estas son todas las descargas:` : ""}</p>
+${renderUnavailable(app, wanted, available)}
       <div class="platforms">${order.map((p) => renderPlatform(p, app.platforms[p])).join("")}
       </div>
     </article>`;

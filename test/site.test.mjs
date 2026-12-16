@@ -226,3 +226,28 @@ test("sin capturas no hay galería", () => {
   const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
   assert.doesNotMatch(html, /class="shots"/);
 });
+
+const noneFor = (html, os) => html.match(new RegExp(`<p class="primary-none" data-os="${os}" hidden>([^<]*)</p>`))?.[1];
+
+test("cada sistema sin descarga tiene su mensaje, con el QR como salida en escritorio", () => {
+  const html = renderPage(buildCatalog(config, [desktop, android], NOW).files["apps.json"], config);
+  assert.equal(noneFor(html, "macos"), "Melomango no está disponible para macOS. Si tienes un móvil Android, escanea el código QR para descargarla allí. Estas son todas las descargas:");
+  assert.equal(noneFor(html, "linux"), "Melomango no está disponible para Linux. Si tienes un móvil Android, escanea el código QR para descargarla allí. Estas son todas las descargas:");
+  assert.equal(noneFor(html, "ios"), "Melomango no está disponible para iPhone ni iPad. Estas son todas las descargas:");
+  assert.equal(noneFor(html, ""), "Melomango no está disponible para tu sistema. Estas son todas las descargas:");
+  assert.equal(noneFor(html, "windows"), undefined);
+  assert.equal(noneFor(html, "android"), undefined);
+});
+
+test("una plataforma prevista sin versión llega pronto, y sin APK no se ofrece el QR", () => {
+  const planned = { ...config, apps: [{ ...config.apps[0], platforms: ["android", "windows", "macos"] }] };
+  const html = renderPage(buildCatalog(planned, [desktop], NOW).files["apps.json"], planned);
+  assert.equal(noneFor(html, "macos"), "Melomango para macOS llegará pronto. Estas son todas las descargas:");
+  assert.equal(noneFor(html, "android"), "Melomango para Android llegará pronto. Estas son todas las descargas:");
+  assert.equal(noneFor(html, "linux"), "Melomango no está disponible para Linux. Estas son todas las descargas:");
+});
+
+test("una app sin ninguna versión no lleva mensajes de sistema", () => {
+  const html = renderPage(buildCatalog(config, [], NOW).files["apps.json"], config);
+  assert.doesNotMatch(html, /class="primary-none"/);
+});

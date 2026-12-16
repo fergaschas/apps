@@ -40,8 +40,8 @@ for (const app of document.querySelectorAll(".app")) {
     const current = app.querySelector(`.platform[data-os="${os}"]`);
     if (current) featurePlatform(current);
   } else {
-    const none = app.querySelector(".primary-none");
-    if (none?.textContent.trim()) none.hidden = false;
+    const none = (os && app.querySelector(`.primary-none[data-os="${os}"]`)) || app.querySelector('.primary-none[data-os=""]');
+    if (none) none.hidden = false;
   }
 }
 
