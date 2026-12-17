@@ -1,32 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Melomango app icon (KAN-278, leafless since MEL-1): a ripe mango wearing headphones, on
-       roasted bone. Source for `npx tauri icon app-icon.svg`. Drawn on the 108 × 108 grid of
-       Android's adaptive icon: melomango-mobile has the same drawing in res/drawable/ic_launcher_*.xml. -->
+  <!-- Melomango app icon (MEL-60): seven equalizer bars whose tips draw a ripe mango, lying
+       diagonally with its beak, in the mango gradient with a red blush by the stem. On roasted bone.
+       Source for `npx tauri icon app-icon.svg`. Only what an Android VectorDrawable can paint (paths
+       and gradients, no masks or <use>): melomango-mobile has the same drawing, path for path, in
+       res/drawable/ic_launcher_*.xml. If you change one, change the other. -->
   <defs>
-    <!-- userSpaceOnUse: in the coordinates of the path that uses them, as in Android's vectors -->
-    <linearGradient id="mango" gradientUnits="userSpaceOnUse" x1="-24" y1="-28" x2="23.5" y2="28">
+    <!-- userSpaceOnUse: in the coordinates of the bars, as in Android's vectors -->
+    <linearGradient id="mango" gradientUnits="userSpaceOnUse" x1="-108.88" y1="17.82" x2="6.34" y2="-110.15">
       <stop offset="0" stop-color="#ffd25e"/>
       <stop offset="0.5" stop-color="#ffa21f"/>
       <stop offset="1" stop-color="#ff7a1a"/>
     </linearGradient>
+    <radialGradient id="blush" gradientUnits="userSpaceOnUse" cx="54.58" cy="-38.9" r="83.77">
+      <stop offset="0" stop-color="#ee3d2a" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#ee3d2a" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
   <rect x="40" y="40" width="944" height="944" rx="216" fill="#17110b"/>
 
-  <!-- the 108 grid, scaled 1.3× so the drawing fills the desktop icon, and centred on the drawing's
-       box (24.1–85 × 22.9–73.6) rather than on the grid: Android centres it for a round mask, but
-       in this rounded square that would leave it high -->
-  <g transform="translate(512 512) scale(12.3259) translate(-54.55 -48.25)">
-    <!-- centred and scaled so the drawing reaches radius 31.2: inside Android's 66 safe circle -->
-    <g transform="translate(54 54) scale(0.996) translate(-1.1 -5.2) rotate(-12)">
-      <!-- mango -->
-      <g transform="translate(-0.4 4) scale(0.74)">
-        <path fill="url(#mango)" d="M0 -28C16 -28 24 -12 23 4C22 20 11 28 -1 28C-15 28 -24 18 -23 4C-22 -7 -16 -11 -13 -17C-10 -24 -6 -28 0 -28Z"/>
-      </g>
-      <!-- headphones -->
-      <path fill="none" stroke="#ffe6b3" stroke-width="6" stroke-linecap="round" d="M-24 4V1A24 24 0 0 1 24 1V4"/>
-      <path fill="#ffe6b3" d="M-24.5 -3a5.5 5.5 0 0 1 5.5 5.5v11a5.5 5.5 0 0 1 -11 0v-11a5.5 5.5 0 0 1 5.5 -5.5Z"/>
-      <path fill="#ffe6b3" d="M24.5 -3a5.5 5.5 0 0 1 5.5 5.5v11a5.5 5.5 0 0 1 -11 0v-11a5.5 5.5 0 0 1 5.5 -5.5Z"/>
-    </g>
+  <!-- the bars are drawn in their own units; Android puts them on the 108 grid at 0.39 (reaching
+       radius 31.2, inside the 66 safe circle), and here that grid is scaled 12.3259× (1.3× the
+       icon), centred on the bars' box (-71.7–64.7 × -54.8–62.6) -->
+  <g transform="translate(512 512) scale(4.8071) translate(3.5 -3.9)">
+    <path id="bars" d="M-64.7,-13.3a7,7 0,0 1,7,7v31.5a7,7 0,0 1,-14,0v-31.5a7,7 0,0 1,7,-7zM-44.3,-23.8a7,7 0,0 1,7,7v65.1a7,7 0,0 1,-14,0v-65.1a7,7 0,0 1,7,-7zM-23.9,-40a7,7 0,0 1,7,7v88.6a7,7 0,0 1,-14,0v-88.6a7,7 0,0 1,7,-7zM-3.5,-36.6a7,7 0,0 1,7,7v83.7a7,7 0,0 1,-14,0v-83.7a7,7 0,0 1,7,-7zM16.9,-54.8a7,7 0,0 1,7,7v93.8a7,7 0,0 1,-14,0v-93.8a7,7 0,0 1,7,-7zM37.3,-48.2a7,7 0,0 1,7,7v72.8a7,7 0,0 1,-14,0v-72.8a7,7 0,0 1,7,-7zM57.7,-43a7,7 0,0 1,7,7v43.7a7,7 0,0 1,-14,0v-43.7a7,7 0,0 1,7,-7z" fill="url(#mango)"/>
+    <!-- the blush: the same bars, red fading out towards the beak -->
+    <path d="M-64.7,-13.3a7,7 0,0 1,7,7v31.5a7,7 0,0 1,-14,0v-31.5a7,7 0,0 1,7,-7zM-44.3,-23.8a7,7 0,0 1,7,7v65.1a7,7 0,0 1,-14,0v-65.1a7,7 0,0 1,7,-7zM-23.9,-40a7,7 0,0 1,7,7v88.6a7,7 0,0 1,-14,0v-88.6a7,7 0,0 1,7,-7zM-3.5,-36.6a7,7 0,0 1,7,7v83.7a7,7 0,0 1,-14,0v-83.7a7,7 0,0 1,7,-7zM16.9,-54.8a7,7 0,0 1,7,7v93.8a7,7 0,0 1,-14,0v-93.8a7,7 0,0 1,7,-7zM37.3,-48.2a7,7 0,0 1,7,7v72.8a7,7 0,0 1,-14,0v-72.8a7,7 0,0 1,7,-7zM57.7,-43a7,7 0,0 1,7,7v43.7a7,7 0,0 1,-14,0v-43.7a7,7 0,0 1,7,-7z" fill="url(#blush)"/>
   </g>
 </svg>
