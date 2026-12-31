@@ -73,6 +73,15 @@
       "image": "icons/castillito.png",
       "platforms": {},
       "latest": "castillito/latest.json"
+    },
+    {
+      "id": "marco",
+      "name": "Marco",
+      "description": "Envía fotos por wifi a un marco de tinta electrónica de 7,5 pulgadas: las convierte en dibujo en 4 tonos de gris, retrato, periódico o lápiz. Solo funciona con un marco TRMNL DIY Kit que lleve mi programa.",
+      "icon": "icons/marco.svg",
+      "image": "icons/marco.png",
+      "platforms": {},
+      "latest": "marco/latest.json"
     }
   ]
 }

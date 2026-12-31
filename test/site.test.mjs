@@ -40,11 +40,11 @@ test("los enlaces a la ayuda apuntan a secciones que existen", () => {
   for (const os of ["android", "windows", "macos", "linux"]) assert.match(help, new RegExp(`id="${os}" data-os="${os}"`));
 });
 
-/** catalog.json con Castillito reducido a lo mínimo de un juego (sin subtítulo ni imagen) y sin versiones. */
+/** Melomango y Castillito, este reducido a lo mínimo de un juego (sin subtítulo ni imagen) y sin versiones. */
 const withGame = {
   ...config,
   apps: [
-    ...config.apps.filter((a) => a.id !== "castillito"),
+    config.apps.find((a) => a.id === "melomango"),
     { id: "castillito", name: "Castillito", description: "Un juego de cartas.", icon: "icons/castillito.svg", platforms: ["android"], kind: "game" },
   ],
 };
