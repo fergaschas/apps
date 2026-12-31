@@ -11,6 +11,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Desvela las apps con revealAt en catalog.json: el 6 de enero a las 00:00 de Madrid, con
+  # repeticiones porque GitHub puede retrasar o saltarse un cron.
+  schedule:
+    - cron: "0 23 5 1 *"
+    - cron: "20 23 5 1 *"
+    - cron: "10 1,5,7 6 1 *"
 
 permissions:
   contents: read
@@ -26,6 +32,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # para publicar los borradores que ya toca desvelar
+      actions: read
+      pages: write
     steps:
       - uses: actions/checkout@v7
 
@@ -38,6 +48,11 @@ jobs:
 
       - name: Pruebas
         run: npm test
+
+      - name: Publicar los borradores que ya toca desvelar
+        run: node scripts/reveal-releases.mjs --repo "$GITHUB_REPOSITORY"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Descargar los manifest.json de las releases
         run: node scripts/fetch-manifests.mjs --repo "$GITHUB_REPOSITORY" --out manifests

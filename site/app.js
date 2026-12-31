@@ -61,3 +61,10 @@ for (const button of document.querySelectorAll(".copy")) {
     setTimeout(() => (button.textContent = "Copiar"), 2000);
   });
 }
+
+// Cuenta atrás de las apps que aún no se han desvelado.
+for (const el of document.querySelectorAll(".countdown")) {
+  const days = Math.ceil((new Date(el.dataset.until) - Date.now()) / 86_400_000);
+  el.textContent = days > 1 ? `Faltan ${days} días` : days === 1 ? "Falta muy poco" : "Está a punto de aparecer";
+  el.hidden = false;
+}

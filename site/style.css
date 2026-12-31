@@ -313,7 +313,64 @@ main > .back {
   transform: translateX(3px);
 }
 
+/* Una app que aún no se puede enseñar: siempre a oscuras, y no se puede pulsar. */
+.app-card.teaser {
+  background: #17121f;
+  border-color: #3a2f4c;
+  color: #f4eee4;
+}
+
+.app-card.teaser:hover {
+  color: #f4eee4;
+  border-color: #3a2f4c;
+  transform: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.app-card.teaser:hover .cover .icon {
+  transform: none;
+}
+
+.teaser .badge {
+  background: #3a2f4c;
+  color: #f2c46d;
+}
+
+.app-card.teaser p {
+  color: #bdb2c9;
+}
+
+.app-card.teaser .reveal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+  color: #f2c46d;
+  font-weight: 600;
+}
+
+.countdown {
+  font-weight: 400;
+}
+
+.teaser .cover .icon {
+  animation: latido 4s ease-in-out infinite;
+}
+
+@keyframes latido {
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+    box-shadow: 0 10px 34px -4px rgb(242 196 109 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.15);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .teaser .cover .icon {
+    animation: none;
+  }
+
   .app-card,
   .app-card:hover,
   .app-card:hover .cover .icon,

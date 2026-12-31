@@ -105,13 +105,15 @@ Qué apps salen en la web y sus datos fijos. Las versiones no van aquí: salen d
 }
 ```
 
-`subtitle`, `image`, `homepage`, `kind` y `screenshots` son opcionales:
+`subtitle`, `image`, `homepage`, `kind`, `screenshots` y `revealAt` con `teaser` son opcionales:
 
 - `subtitle` sale debajo del nombre, en la portada y en la página de la app (p. ej. «La leyenda del Rey Tahúr»).
 - `image` es un PNG cuadrado de 512 px para la vista previa al compartir la página de la app (WhatsApp, Discord…); sin él, se usa la de la web. Los iconos de `icons/` tienen su PNG al lado (`melomango.png` lo usa también la presencia de Discord de Melomango).
 
 - `kind` vale `"app"` (por defecto) o `"game"`: los juegos llevan la etiqueta «Juego» en la web.
 - `screenshots` es una lista de hasta 6 capturas `{ "src": "screenshots/<app>/<nombre>.webp", "alt": "…", "width": 1280, "height": 800 }`. Los archivos van en la carpeta `screenshots/` de este repo (son públicos: sin datos personales ni portadas con derechos), y `width` y `height` son los del archivo, para que la página no salte al cargarlas. Salen en la ficha, debajo del botón de descarga, en una fila que se desliza.
+
+- `revealAt` (fecha con zona horaria) y `teaser` (`{ "title": "…", "description": "…" }`) anuncian una app sin decir cuál es. Hasta esa fecha la portada enseña una tarjeta misteriosa con cuenta atrás, y la web no incluye su nombre, su página, su icono ni sus JSON. `publish-release.mjs` deja sus releases en borrador, y [`pages.yml`](../.github/workflows/pages.yml) las publica al llegar la fecha: su `schedule` tiene que incluir ese día. Este repo es público: quien mire `catalog.json` o el historial sí la encuentra.
 
 La portada (`index.html`) tiene una tarjeta por app, con su icono, nombre y descripción, que lleva a la página de la app (`<id>.html`), donde están las descargas.
 

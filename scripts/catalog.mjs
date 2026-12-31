@@ -182,11 +182,23 @@ function tauriJson(platforms) {
 }
 
 /**
+ * Separa las apps que ya se pueden enseñar de las que aún son un adelanto (revealAt en el futuro).
+ * De estas solo sale lo que se puede contar: su texto misterioso y la fecha.
+ */
+export function splitByReveal(config, now = new Date()) {
+  const hidden = config.apps.filter((a) => a.revealAt && new Date(a.revealAt) > new Date(now));
+  const apps = config.apps.filter((a) => !hidden.includes(a)).map(({ revealAt, teaser, ...app }) => app);
+  return { config: { ...config, apps }, hidden, teasers: hidden.map((a) => ({ ...a.teaser, revealAt: a.revealAt })) };
+}
+
+/**
  * Genera el catálogo a partir de la configuración (catalog.json) y de todos los
  * manifest.json publicados. Devuelve { files: { "<ruta>": objeto }, warnings }.
  * Los manifests tienen que estar validados con validateManifest.
  */
-export function buildCatalog(config, manifests, { now = new Date() } = {}) {
+export function buildCatalog(fullConfig, allManifests, { now = new Date() } = {}) {
+  const { config, hidden } = splitByReveal(fullConfig, now);
+  const manifests = allManifests.filter((m) => !hidden.some((a) => a.id === m.app));
   const generated = new Date(now).toISOString().replace(/\.000Z$/, "Z");
   const files = {};
   const warnings = [];

@@ -301,6 +301,27 @@ function renderCard(app) {
       </li>`;
 }
 
+const dayFormat = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" });
+
+/** Tarjeta de una app que aún no se puede enseñar: sin nombre ni enlace. app.js pone la cuenta atrás. */
+function renderTeaser(teaser) {
+  const until = esc(teaser.revealAt);
+  return `
+      <li>
+        <div class="app-card teaser">
+          <div class="cover">
+            <img class="glow" src="icons/misterio.svg" alt="" aria-hidden="true">
+            <img class="icon" src="icons/misterio.svg" width="88" height="88" alt="">
+          </div>
+          <div class="card-body">
+            <h2>${esc(teaser.title)} <span class="badge">Próximamente</span></h2>
+            <p>${esc(teaser.description)}</p>
+            <p class="reveal"><span>Se desvela el <time datetime="${until}">${dayFormat.format(new Date(teaser.revealAt))}</time></span><span class="countdown" data-until="${until}" hidden></span></p>
+          </div>
+        </div>
+      </li>`;
+}
+
 const SITE_DESCRIPTION = "Descargas de mis apps para Android y escritorio.";
 
 /** El <head> de las dos páginas generadas. `path` es la ruta de la página dentro de la web. */
@@ -341,8 +362,8 @@ function renderFooter(config, generated) {
 `;
 }
 
-/** Portada: una tarjeta por app de apps.json, en su orden, que lleva a la página de la app. */
-export function renderPage(apps, config) {
+/** Portada: una tarjeta por app de apps.json, en su orden, que lleva a la página de la app, y al final los adelantos. */
+export function renderPage(apps, config, teasers = []) {
   const repoUrl = `https://github.com/${config.repo}`;
   return `${renderHead(config, { title: "Mis apps", ogTitle: "Mis apps", description: SITE_DESCRIPTION, path: "" })}
 <body>
@@ -351,7 +372,7 @@ export function renderPage(apps, config) {
       <h1><img class="mark" src="favicon.svg" width="44" height="44" alt="">Mis apps</h1>
       <p>Descargas para Android y escritorio. Las versiones se publican en <a href="${repoUrl}/releases">GitHub Releases</a> y esta página se actualiza sola.</p>
     </header>
-    <ul class="app-list">${apps.apps.map(renderCard).join("")}
+    <ul class="app-list">${apps.apps.map(renderCard).join("")}${teasers.map(renderTeaser).join("")}
     </ul>
   </main>${renderFooter(config, apps.generated)}`;
 }

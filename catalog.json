@@ -28,7 +28,12 @@
       "description": "Haz una foto y ponla por wifi en un marco de tinta electrónica de 7,5 pulgadas, convertida en dibujo: en 4 tonos de gris, retrato, periódico o lápiz. Solo funciona con un marco TRMNL DIY Kit que lleve mi programa.",
       "icon": "icons/marco.svg",
       "image": "icons/marco.png",
-      "platforms": ["android"]
+      "platforms": ["android"],
+      "revealAt": "2027-01-06T00:00:00+01:00",
+      "teaser": {
+        "title": "¿…?",
+        "description": "Algo se está revelando en la oscuridad. Todavía no se distingue qué es, pero alguien ya lo está esperando."
+      }
     }
   ]
 }

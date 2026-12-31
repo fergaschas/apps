@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import QRCode from "qrcode";
-import { buildCatalog, loadManifests, validateCatalogFiles, validateSchema } from "./catalog.mjs";
+import { buildCatalog, loadManifests, splitByReveal, validateCatalogFiles, validateSchema } from "./catalog.mjs";
 import { qrPath, renderAppPage, renderPage } from "./site.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,7 +46,9 @@ const loaded = loadManifests(args.manifests, { skipInvalid: args["skip-invalid"]
 if (loaded.errors.length) fail(loaded.errors);
 loaded.warnings.forEach(warn);
 
-const { files, warnings } = buildCatalog(config, loaded.manifests, { now: args.now ?? new Date() });
+const now = args.now ?? new Date();
+const { files, warnings } = buildCatalog(config, loaded.manifests, { now });
+const { config: visible, hidden, teasers } = splitByReveal(config, now);
 warnings.forEach(warn);
 const invalid = validateCatalogFiles(files);
 if (invalid.length) fail([`El catálogo generado no es válido:`, ...invalid]);
@@ -62,8 +64,13 @@ const write = (file, content) => {
 for (const [file, data] of Object.entries(files)) write(file, JSON.stringify(data, null, 2) + "\n");
 
 fs.cpSync(path.join(ROOT, "site"), out, { recursive: true });
-fs.cpSync(path.join(ROOT, "icons"), path.join(out, "icons"), { recursive: true });
-if (fs.existsSync(path.join(ROOT, "screenshots"))) fs.cpSync(path.join(ROOT, "screenshots"), path.join(out, "screenshots"), { recursive: true });
+// Los iconos y capturas de una app que aún no se enseña no se copian: su nombre de archivo ya la delata.
+const images = (app) => [app.icon, app.image, ...(app.screenshots ?? []).map((s) => s.src)].filter(Boolean);
+const shown = new Set(visible.apps.flatMap(images));
+const secret = new Set(hidden.flatMap(images).filter((f) => !shown.has(f)).map((f) => path.join(ROOT, f)));
+const copyImages = (dir) => fs.cpSync(path.join(ROOT, dir), path.join(out, dir), { recursive: true, filter: (src) => !secret.has(src) });
+copyImages("icons");
+if (fs.existsSync(path.join(ROOT, "screenshots"))) copyImages("screenshots");
 fs.cpSync(path.join(ROOT, "schemas"), path.join(out, "schemas"), { recursive: true });
 
 const apps = files["apps.json"];
@@ -73,8 +80,8 @@ for (const app of apps.apps) {
   }
 }
 
-write("index.html", renderPage(apps, config));
-for (const app of apps.apps) write(`${app.id}.html`, renderAppPage(app, config, { generated: apps.generated }));
+write("index.html", renderPage(apps, visible, teasers));
+for (const app of apps.apps) write(`${app.id}.html`, renderAppPage(app, visible, { generated: apps.generated }));
 write(".nojekyll", "");
 
 const count = apps.apps.map((a) => `${a.name} (${Object.keys(a.platforms).join(", ") || "sin versiones"})`).join("; ");

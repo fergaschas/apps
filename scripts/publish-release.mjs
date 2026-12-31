@@ -27,7 +27,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { expectedFileName, validateManifest } from "./catalog.mjs";
+import { expectedFileName, splitByReveal, validateManifest } from "./catalog.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -136,7 +136,8 @@ async function main() {
   }
   if (!args.asset.length) throw new Error("Falta al menos un --asset");
 
-  const repo = args.repo ?? JSON.parse(fs.readFileSync(path.join(ROOT, "catalog.json"), "utf8")).repo;
+  const config = JSON.parse(fs.readFileSync(path.join(ROOT, "catalog.json"), "utf8"));
+  const repo = args.repo ?? config.repo;
   const minOs = Object.fromEntries(
     args["min-os"].map((s) => {
       const [platform, value] = s.split("=");
@@ -194,6 +195,11 @@ async function main() {
     for (const file of [...upload, manifestPath]) {
       const uploaded = assets.find((a) => a.name === path.basename(file));
       if (uploaded?.size !== fs.statSync(file).size) throw new Error(`${path.basename(file)} no se ha subido entero`);
+    }
+    const secret = splitByReveal(config).hidden.find((a) => a.id === args.app);
+    if (secret) {
+      console.log(`Se queda en borrador: ${args.app} se desvela el ${secret.revealAt} y entonces la publica pages.yml.`);
+      return;
     }
     // --latest=false: el repo mezcla apps, así que "la última release" no significa nada.
     gh(["release", "edit", manifest.tag, "--repo", repo, "--draft=false", "--latest=false"]);
